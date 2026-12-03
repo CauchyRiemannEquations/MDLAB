@@ -71,6 +71,32 @@ describe("CSV / TSV / XLSX 파싱, 중복 날짜, 누락값 및 불규칙 간격
     expect(resDupError.issues.some((i) => i.kind === "duplicate_date")).toBe(true);
   });
 
+  it("구글 트렌드 multiTimeline.csv의 상단 메타데이터와 '<1' 값을 자동으로 파싱한다", () => {
+    const googleTrendsCsv = [
+      "카테고리: 모든 카테고리",
+      "",
+      "주,생성형 AI: (대한민국),전기차: (대한민국)",
+      "2026-01-04,<1,42",
+      "2026-01-11,15,50",
+      "2026-01-18,100,63",
+    ].join("\n");
+
+    const preview = parseDelimitedText(googleTrendsCsv);
+    expect(preview.hasHeader).toBe(true);
+    expect(preview.headers[0]).toBe("주");
+    expect(preview.rows).toHaveLength(3);
+
+    const built = buildSeriesFromTable(preview, {
+      dateColumnIndex: 0,
+      valueColumnIndices: [1, 2],
+      missingStrategy: "drop",
+      duplicateStrategy: "average",
+    });
+    expect(built.ok).toBe(true);
+    expect(built.series[0].points[0]).toEqual({ date: "2026-01-04", value: 0.5 });
+    expect(built.series[0].points[2]).toEqual({ date: "2026-01-18", value: 100 });
+  });
+
   it("다양한 한국어·구분자 날짜 형식을 YYYY-MM-DD로 파싱한다", () => {
     expect(parseFlexibleDate("2026.3.5")).toBe("2026-03-05");
     expect(parseFlexibleDate("2026/11/02")).toBe("2026-11-02");

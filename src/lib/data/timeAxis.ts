@@ -93,7 +93,7 @@ export function isoDateToUtcMs(isoDate: string): number {
 }
 
 /**
- * 두 ISO 날짜 사이의 경과 시간을 지정한 단위(day/week/month)로 계산합니다.
+ * 두 ISO 날짜 사이의 경과 시간을 지정한 단위(day/week/month/year)로 계산합니다.
  */
 export function elapsedTimeBetween(
   baseIsoDate: string,
@@ -104,9 +104,15 @@ export function elapsedTimeBetween(
     (isoDateToUtcMs(targetIsoDate) - isoDateToUtcMs(baseIsoDate)) / MS_PER_DAY;
   if (unit === "day") return diffDays;
   if (unit === "week") return Number((diffDays / 7).toFixed(6));
-  // month: 평균 1개월(30.4375일) 기준, 단 매월 1일 데이터는 정확한 월 차이로 맞춤
   const [by, bm, bd] = baseIsoDate.split("-").map(Number);
   const [ty, tm, td] = targetIsoDate.split("-").map(Number);
+  if (unit === "year") {
+    if (bm === tm && bd === td) {
+      return ty - by;
+    }
+    return Number((diffDays / 365.25).toFixed(6));
+  }
+  // month: 평균 1개월(30.4375일) 기준, 단 매월 같은 일자 데이터는 정확한 월 차이로 맞춤
   if (bd === td) {
     return (ty - by) * 12 + (tm - bm);
   }
@@ -121,6 +127,11 @@ export function addElapsedTimeToDate(
   elapsedX: number,
   unit: TimeUnit
 ): string {
+  if (unit === "year") {
+    const [by, bm, bd] = baseIsoDate.split("-").map(Number);
+    const wholeYears = Math.round(elapsedX);
+    return `${by + wholeYears}-${String(bm).padStart(2, "0")}-${String(bd).padStart(2, "0")}`;
+  }
   const baseMs = isoDateToUtcMs(baseIsoDate);
   const days =
     unit === "day"
@@ -141,7 +152,8 @@ export function addElapsedTimeToDate(
 export function getTimeUnitLabel(unit: TimeUnit): string {
   if (unit === "day") return "일";
   if (unit === "week") return "주";
-  return "개월";
+  if (unit === "month") return "개월";
+  return "년";
 }
 
 /**
@@ -160,6 +172,7 @@ export function detectRecommendedTimeUnit(points: readonly RawTimePoint[]): Time
   if (gaps.length === 0) return "day";
   gaps.sort((a, b) => a - b);
   const median = gaps[Math.floor(gaps.length / 2)];
+  if (median >= 330) return "year";
   if (median >= 27) return "month";
   if (median >= 6 && median <= 8) return "week";
   return "day";

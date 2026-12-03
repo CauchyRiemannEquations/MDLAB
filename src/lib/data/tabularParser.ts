@@ -56,7 +56,7 @@ export interface BuildSeriesResult {
 }
 
 /**
- * 문자열 셀을 숫자로 파싱합니다. (쉼표, 공백, % 기호 등 처리)
+ * 문자열 셀을 숫자로 파싱합니다. (쉼표, 공백, % 기호, 구글 트렌드 '<1' 표기 등 처리)
  */
 export function parseNumericCell(value: unknown): number | null {
   if (value === null || value === undefined) return null;
@@ -66,6 +66,10 @@ export function parseNumericCell(value: unknown): number | null {
   const str = String(value).trim();
   if (!str || str === "-" || str.toLowerCase() === "na" || str.toLowerCase() === "null") {
     return null;
+  }
+  // 구글 트렌드 CSV의 "<1" (1 미만) 표기는 0.5로 변환
+  if (/^<\s*1$/.test(str)) {
+    return 0.5;
   }
   const cleaned = str.replace(/,/g, "").replace(/%$/, "").trim();
   const num = Number(cleaned);
@@ -175,10 +179,10 @@ export function analyzeRawRows(
 }
 
 /**
- * CSV 또는 탭 구분 텍스트(엑셀·구글 시트 붙여넣기)를 파싱합니다.
+ * CSV 또는 탭 구분 텍스트(엑셀·구글 시트 붙여넣기, 구글 트렌드 multiTimeline.csv)를 파싱합니다.
  */
 export function parseDelimitedText(text: string): RawTablePreview {
-  const cleaned = text.replace(/^\uFEFF/, "").trim();
+  let cleaned = text.replace(/^\uFEFF/, "").trim();
   if (!cleaned) {
     return {
       headers: [],
@@ -187,6 +191,16 @@ export function parseDelimitedText(text: string): RawTablePreview {
       detectedDateColumn: 0,
       detectedNumericColumns: [],
     };
+  }
+
+  // 구글 트렌드 CSV 상단 메타데이터("카테고리: 모든 카테고리" / "Category: All categories") 자동 건너뛰기
+  const rawLines = cleaned.split(/\r?\n/);
+  if (
+    rawLines.length >= 3 &&
+    /^(카테고리|Category)\s*:/i.test(rawLines[0].trim())
+  ) {
+    const rest = rawLines.slice(1).filter((line) => line.trim() !== "");
+    cleaned = rest.join("\n");
   }
 
   const parsed = Papa.parse<string[]>(cleaned, {

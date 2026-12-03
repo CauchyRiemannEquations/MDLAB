@@ -41,7 +41,7 @@ import {
 } from "@/lib/math/calculus";
 import type { InquiryProject, StepId } from "@/lib/data/types";
 import { Step1Topic } from "./Step1Topic";
-import { Step2Collect } from "./Step2Collect";
+import { Step2Collect, type CollectorTabId } from "./Step2Collect";
 import { Step3Visualize } from "./Step3Visualize";
 import { Step4Modeling } from "./Step4Modeling";
 import { Step5DerivativeLab } from "./Step5DerivativeLab";
@@ -72,6 +72,7 @@ function resolveInitialProjectFromQuery(
   const projectId = searchParams.get("project");
   const presetKeyword = searchParams.get("keyword");
   const presetField = searchParams.get("field");
+  const sourceParam = searchParams.get("source");
 
   if (sampleId) {
     const sample = getSampleDatasetById(sampleId);
@@ -132,6 +133,13 @@ function resolveInitialProjectFromQuery(
       mainKeyword: presetKeyword || "",
       title: presetKeyword ? `${presetKeyword} 관심도 변화의 미적분 탐구` : "",
     });
+    if (
+      sourceParam === "worldbank" ||
+      sourceParam === "naver" ||
+      sourceParam === "upload"
+    ) {
+      fresh.currentStep = "collect";
+    }
     saveProject(fresh);
     return fresh;
   }
@@ -452,6 +460,15 @@ function WorkspaceShellInner({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const sourceParam = searchParams.get("source");
+  const initialCollectorTab: CollectorTabId | undefined =
+    sourceParam === "worldbank" ||
+    sourceParam === "naver" ||
+    sourceParam === "upload" ||
+    sourceParam === "news"
+      ? sourceParam
+      : undefined;
+
   const hasData = indexedPoints.length >= 2;
   const hasModel = activeCoeffs.length > 0;
 
@@ -660,6 +677,7 @@ function WorkspaceShellInner({
           {project.currentStep === "collect" && (
             <Step2Collect
               project={project}
+              initialTab={initialCollectorTab}
               onUpdate={handleUpdate}
               onNext={() => goToStep("visualize")}
             />

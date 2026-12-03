@@ -298,8 +298,8 @@ export function Step3Visualize({
               <label className="block text-xs font-semibold text-slate-700">
                 시간 변수 x 단위
               </label>
-              <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                {(["day", "week", "month"] as TimeUnit[]).map((u) => (
+              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                {(["day", "week", "month", "year"] as TimeUnit[]).map((u) => (
                   <button
                     key={u}
                     type="button"

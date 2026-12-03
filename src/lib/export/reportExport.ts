@@ -85,6 +85,11 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
           `- **NAVER API HUB 조회 조건**: ${project.dataset.source.naverQuery.startDate} ~ ${project.dataset.source.naverQuery.endDate}, 단위=${project.dataset.source.naverQuery.timeUnit}`,
         ]
       : []),
+    ...(project.dataset.source?.worldBankQuery
+      ? [
+          `- **World Bank 조회 조건**: ${project.dataset.source.worldBankQuery.indicatorLabel} (${project.dataset.source.worldBankQuery.indicatorId}), 국가=${project.dataset.source.worldBankQuery.countries.map((c) => c.name).join(" vs ")}, 기간=${project.dataset.source.worldBankQuery.startYear}~${project.dataset.source.worldBankQuery.endYear}`,
+        ]
+      : []),
     "",
     "## 4. 수집 데이터 관찰",
     project.visualization.observationNote || "(작성 내용 없음)",

@@ -12,14 +12,15 @@ export type StepId =
   | "summary"
   | "report";
 
-export type TimeUnit = "day" | "week" | "month";
+export type TimeUnit = "day" | "week" | "month" | "year";
 
 export type DataSourceType =
   | "sample"
   | "csv"
   | "xlsx"
   | "paste"
-  | "naver_trend";
+  | "naver_trend"
+  | "world_bank";
 
 export type MetricKind =
   | "search_trend_ratio" // 네이버 검색어 트렌드 상대 관심도 (0~100, 검색 횟수 아님)
@@ -81,6 +82,14 @@ export interface DataSourceMetadata {
   };
   /** 업로드 파일명 등 */
   fileName?: string;
+  /** World Bank 조회 조건 기록 (보고서 자동 삽입용) */
+  worldBankQuery?: {
+    indicatorId: string;
+    indicatorLabel: string;
+    countries: Array<{ code: string; name: string }>;
+    startYear: number;
+    endYear: number;
+  };
 }
 
 export interface IndexedDataPoint {

@@ -362,6 +362,18 @@ export function Step8Report({
                 {project.dataset.source.naverQuery.timeUnit}, 상대 검색 관심도 0~100)
               </div>
             )}
+            {project.dataset.source?.worldBankQuery && (
+              <div>
+                <strong>World Bank 조회 조건:</strong>{" "}
+                {project.dataset.source.worldBankQuery.indicatorLabel} (
+                {project.dataset.source.worldBankQuery.indicatorId}) ·{" "}
+                {project.dataset.source.worldBankQuery.countries
+                  .map((c) => c.name)
+                  .join(" vs ")}{" "}
+                · {project.dataset.source.worldBankQuery.startYear}~
+                {project.dataset.source.worldBankQuery.endYear}년
+              </div>
+            )}
           </div>
         </section>
 
