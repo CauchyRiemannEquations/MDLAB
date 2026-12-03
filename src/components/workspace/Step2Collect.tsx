@@ -106,9 +106,33 @@ export function Step2Collect({
   const [apiStatus, setApiStatus] = useState<ApiStatusResponse | null>(null);
   const [showExampleDrawer, setShowExampleDrawer] = useState(false);
 
-  // 1. World Bank 실제 통계 상태 (API 키 불필요)
+  // 1. World Bank 실제 통계 상태 (API 키 불필요 · WDI 전체 한글/영문 자유 검색)
   const [wbCategory, setWbCategory] = useState<"전체" | WorldBankCategory>("전체");
   const [wbIndicatorId, setWbIndicatorId] = useState<string>("SP.DYN.TFRT.IN");
+  const [wbSelectedLabel, setWbSelectedLabel] = useState<string>("합계출산율");
+  const [wbSearchQuery, setWbSearchQuery] = useState<string>(
+    project.topic.mainKeyword || ""
+  );
+  const [wbSearchLoading, setWbSearchLoading] = useState<boolean>(false);
+  const [wbSearchError, setWbSearchError] = useState<string | null>(null);
+  const [wbSearchMeta, setWbSearchMeta] = useState<{
+    query: string;
+    translatedQuery: string;
+    usedAutoTranslation: boolean;
+    catalogSize: number;
+    totalMatches: number;
+  } | null>(null);
+  const [wbSearchResults, setWbSearchResults] = useState<
+    Array<{
+      id: string;
+      labelKo: string;
+      nameEn: string;
+      unitHint: string;
+      topic: string;
+      note: string;
+      isCurated: boolean;
+    }>
+  >([]);
   const [wbPrimaryCountry, setWbPrimaryCountry] = useState<string>("KOR");
   const [wbCompareCountry, setWbCompareCountry] = useState<string>("JPN");
   const [wbStartYear, setWbStartYear] = useState<number>(2000);
@@ -249,6 +273,53 @@ export function Step2Collect({
     }));
   };
 
+  // World Bank WDI 전체 지표 한글/영문 자유 검색
+  const handleSearchWorldBank = async (overrideQuery?: string) => {
+    const q = (overrideQuery ?? wbSearchQuery).trim();
+    if (!q) {
+      setWbSearchMeta(null);
+      setWbSearchResults([]);
+      setWbSearchError(null);
+      return;
+    }
+    setWbSearchError(null);
+    setWbSearchLoading(true);
+    try {
+      const res = await fetch(
+        `/api/worldbank/search?q=${encodeURIComponent(q)}`
+      );
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setWbSearchError(json.message || "지표 검색에 실패했습니다.");
+        return;
+      }
+      const data = json.data as {
+        query: string;
+        translatedQuery: string;
+        usedAutoTranslation: boolean;
+        catalogSize: number;
+        totalMatches: number;
+        results: typeof wbSearchResults;
+      };
+      setWbSearchMeta({
+        query: data.query,
+        translatedQuery: data.translatedQuery,
+        usedAutoTranslation: data.usedAutoTranslation,
+        catalogSize: data.catalogSize,
+        totalMatches: data.totalMatches,
+      });
+      setWbSearchResults(data.results);
+      if (data.results.length > 0) {
+        setWbIndicatorId(data.results[0].id);
+        setWbSelectedLabel(data.results[0].labelKo);
+      }
+    } catch {
+      setWbSearchError("지표 검색 중 네트워크 오류가 발생했습니다.");
+    } finally {
+      setWbSearchLoading(false);
+    }
+  };
+
   // World Bank 실제 통계 API 호출
   const handleFetchWorldBank = async () => {
     setWbError(null);
@@ -272,6 +343,9 @@ export function Step2Collect({
         startYear: String(wbStartYear),
         endYear: String(wbEndYear),
       });
+      if (wbSelectedLabel.trim()) {
+        qs.set("label", wbSelectedLabel.trim());
+      }
       const res = await fetch(`/api/worldbank?${qs.toString()}`);
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -654,14 +728,12 @@ export function Step2Collect({
         {[
           {
             id: "worldbank",
-            label: "World Bank 실제 통계",
-            badge: "무료·즉시",
+            label: "World Bank 통계",
             icon: Globe2,
           },
           {
             id: "naver",
             label: "네이버 검색어 트렌드",
-            badge: apiStatus?.enabled ? "실시간" : undefined,
             icon: Search,
           },
           {
@@ -690,164 +762,310 @@ export function Step2Collect({
             >
               <Icon className="h-4 w-4" />
               {tab.label}
-              {tab.badge && (
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                    active
-                      ? "bg-indigo-500 text-white"
-                      : "bg-teal-50 text-teal-700"
-                  }`}
-                >
-                  {tab.badge}
-                </span>
-              )}
             </button>
           );
         })}
       </div>
 
-      {/* 탭 1: World Bank 실제 통계 (유저 친화적 인앱 탐색기) */}
+      {/* 탭 1: World Bank 실제 통계 (한글·영문 자유 검색 + 인기 추천 지표) */}
       {activeTab === "worldbank" && (
         <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* 한글/영문 자유 검색창 */}
+          <div className="space-y-2.5">
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                1. 관심 지표 선택 (World Bank 공식 통계)
+                World Bank 전체 통계 검색 (한글 · 영어 지원)
               </h2>
               <p className="text-xs text-slate-500">
-                별도 API 키 없이 실제 연도별 통계를 불러옵니다. 2개 국가를 선택하면 두 곡선 사이의 넓이까지 바로 탐구할 수 있습니다.
+                한글로 주제를 입력하면 자동으로 영문 통계 지표로 번역해 약 1,460개 World Bank 공식 지표에서 검색합니다.
               </p>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {WB_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
+
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="wb-search-input"
+                className="flex-1 min-w-[240px]"
+                placeholder="예: 청년 실업, 병상, 자살률, 미세먼지, 항공, 특허, 국방비, tourism..."
+                value={wbSearchQuery}
+                onChange={(e) => setWbSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSearchWorldBank();
+                  }
+                }}
+              />
+              <Button
+                type="button"
+                onClick={() => handleSearchWorldBank()}
+                disabled={wbSearchLoading}
+              >
+                <Search className="h-4 w-4" />
+                {wbSearchLoading ? "검색 중..." : "지표 검색"}
+              </Button>
+              {wbSearchMeta && (
+                <Button
                   type="button"
-                  onClick={() => setWbCategory(cat)}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                    wbCategory === cat
-                      ? "border-indigo-600 bg-indigo-600 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                  }`}
+                  variant="ghost"
+                  onClick={() => {
+                    setWbSearchQuery("");
+                    setWbSearchMeta(null);
+                    setWbSearchResults([]);
+                    setWbSearchError(null);
+                  }}
                 >
-                  {cat}
-                </button>
-              ))}
+                  초기화
+                </Button>
+              )}
             </div>
+
+            {/* 자유 검색 예시 칩 */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-slate-400">검색 예시:</span>
+              {["청년 실업", "병상", "미세먼지", "항공", "특허", "국방비", "자살률"].map(
+                (ex) => (
+                  <button
+                    key={ex}
+                    type="button"
+                    onClick={() => {
+                      setWbSearchQuery(ex);
+                      handleSearchWorldBank(ex);
+                    }}
+                    className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700 hover:bg-indigo-100 hover:text-indigo-800 cursor-pointer"
+                  >
+                    {ex}
+                  </button>
+                )
+              )}
+            </div>
+
+            {wbSearchError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
+              >
+                {wbSearchError}
+              </div>
+            )}
           </div>
 
-          {/* 지표 카드 그리드 */}
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredWbIndicators.map((ind) => {
-              const selected = wbIndicatorId === ind.id;
-              return (
-                <button
-                  key={ind.id}
-                  type="button"
-                  onClick={() => setWbIndicatorId(ind.id)}
-                  className={`rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
-                    selected
-                      ? "border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-600"
-                      : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
-                  }`}
+          {/* 검색 결과 목록 */}
+          {wbSearchMeta ? (
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                <div>
+                  <strong>&ldquo;{wbSearchMeta.query}&rdquo;</strong>
+                  {wbSearchMeta.usedAutoTranslation &&
+                    wbSearchMeta.translatedQuery.toLowerCase() !==
+                      wbSearchMeta.query.toLowerCase() && (
+                      <span className="ml-1.5 text-indigo-700">
+                        → 자동 번역: <strong>{wbSearchMeta.translatedQuery}</strong>
+                      </span>
+                    )}
+                </div>
+                <span>
+                  {wbSearchMeta.catalogSize.toLocaleString()}개 지표 중{" "}
+                  <strong>{wbSearchMeta.totalMatches}건</strong> 발견
+                </span>
+              </div>
+
+              {wbSearchResults.length === 0 ? (
+                <div className="rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                  일치하는 지표가 없습니다. 더 일반적인 단어(예: 실업, 에너지, 교육, 의료, 무역)나 영문 단어로 다시 검색해 보세요.
+                </div>
+              ) : (
+                <div className="grid max-h-[320px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {wbSearchResults.map((item) => {
+                    const selected = wbIndicatorId === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setWbIndicatorId(item.id);
+                          setWbSelectedLabel(item.labelKo);
+                        }}
+                        className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
+                          selected
+                            ? "border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-600"
+                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-900 leading-snug">
+                            {item.labelKo}
+                          </span>
+                          <Badge variant={selected ? "indigo" : "default"} className="shrink-0 text-[10px]">
+                            {item.unitHint}
+                          </Badge>
+                        </div>
+                        {item.nameEn !== item.labelKo && (
+                          <div className="mt-1 truncate text-[11px] text-slate-500">
+                            {item.nameEn}
+                          </div>
+                        )}
+                        <div className="mt-1 font-mono text-[10px] text-slate-400">
+                          {item.id} · {item.topic}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            /* 검색 전: 인기 추천 지표 (카테고리 필터) */
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-500">
+                  자주 쓰는 대표 지표 (위 검색창에서 어떤 주제든 자유롭게 찾을 수 있습니다)
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {WB_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setWbCategory(cat)}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                        wbCategory === cat
+                          ? "border-indigo-600 bg-indigo-600 text-white"
+                          : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredWbIndicators.map((ind) => {
+                  const selected = wbIndicatorId === ind.id;
+                  return (
+                    <button
+                      key={ind.id}
+                      type="button"
+                      onClick={() => {
+                        setWbIndicatorId(ind.id);
+                        setWbSelectedLabel(ind.label);
+                      }}
+                      className={`rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                        selected
+                          ? "border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-600"
+                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-slate-900">
+                          {ind.label}
+                        </span>
+                        <Badge variant={selected ? "indigo" : "default"}>
+                          {ind.unit}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500 line-clamp-2">
+                        {ind.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 현재 선택된 지표 + 국가 및 연도 선택 바 */}
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="text-slate-500">선택된 지표: </span>
+                <strong className="text-slate-900">{wbSelectedLabel}</strong>
+                <span className="ml-1.5 font-mono text-slate-400">
+                  ({wbIndicatorId})
+                </span>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label
+                  htmlFor="wb-primary-country"
+                  className="block text-xs font-semibold text-slate-700"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-900">
-                      {ind.label}
-                    </span>
-                    <Badge variant={selected ? "indigo" : "default"}>
-                      {ind.unit}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500 line-clamp-2">
-                    {ind.description}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+                  주 분석 국가
+                </label>
+                <select
+                  id="wb-primary-country"
+                  className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
+                  value={wbPrimaryCountry}
+                  onChange={(e) => setWbPrimaryCountry(e.target.value)}
+                >
+                  {WORLD_BANK_COUNTRIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name} ({c.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          {/* 국가 및 연도 선택 바 */}
-          <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label
-                htmlFor="wb-primary-country"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                주 분석 국가
-              </label>
-              <select
-                id="wb-primary-country"
-                className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-                value={wbPrimaryCountry}
-                onChange={(e) => setWbPrimaryCountry(e.target.value)}
-              >
-                {WORLD_BANK_COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div>
+                <label
+                  htmlFor="wb-compare-country"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  비교 국가 (선택)
+                </label>
+                <select
+                  id="wb-compare-country"
+                  className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
+                  value={wbCompareCountry}
+                  onChange={(e) => setWbCompareCountry(e.target.value)}
+                >
+                  <option value="">비교 안 함 (단일 국가)</option>
+                  {WORLD_BANK_COUNTRIES.filter(
+                    (c) => c.code !== wbPrimaryCountry
+                  ).map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name} ({c.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label
-                htmlFor="wb-compare-country"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                비교 국가 (선택 · 두 곡선 비교)
-              </label>
-              <select
-                id="wb-compare-country"
-                className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-                value={wbCompareCountry}
-                onChange={(e) => setWbCompareCountry(e.target.value)}
-              >
-                <option value="">비교 안 함 (단일 국가)</option>
-                {WORLD_BANK_COUNTRIES.filter(
-                  (c) => c.code !== wbPrimaryCountry
-                ).map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div>
+                <label
+                  htmlFor="wb-start-year"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  시작 연도
+                </label>
+                <Input
+                  id="wb-start-year"
+                  type="number"
+                  min={1960}
+                  max={2024}
+                  className="mt-1 h-9 text-xs font-mono"
+                  value={wbStartYear}
+                  onChange={(e) => setWbStartYear(Number(e.target.value))}
+                />
+              </div>
 
-            <div>
-              <label
-                htmlFor="wb-start-year"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                시작 연도
-              </label>
-              <Input
-                id="wb-start-year"
-                type="number"
-                min={1960}
-                max={2024}
-                className="mt-1 h-9 text-xs font-mono"
-                value={wbStartYear}
-                onChange={(e) => setWbStartYear(Number(e.target.value))}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="wb-end-year"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                종료 연도
-              </label>
-              <Input
-                id="wb-end-year"
-                type="number"
-                min={1965}
-                max={2025}
-                className="mt-1 h-9 text-xs font-mono"
-                value={wbEndYear}
-                onChange={(e) => setWbEndYear(Number(e.target.value))}
-              />
+              <div>
+                <label
+                  htmlFor="wb-end-year"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  종료 연도
+                </label>
+                <Input
+                  id="wb-end-year"
+                  type="number"
+                  min={1965}
+                  max={2025}
+                  className="mt-1 h-9 text-xs font-mono"
+                  value={wbEndYear}
+                  onChange={(e) => setWbEndYear(Number(e.target.value))}
+                />
+              </div>
             </div>
           </div>
 
@@ -881,7 +1099,7 @@ export function Step2Collect({
               disabled={wbLoading}
             >
               <Globe2 className="h-4 w-4" />
-              {wbLoading ? "통계 불러오는 중..." : "World Bank 실제 데이터 불러오기"}
+              {wbLoading ? "통계 불러오는 중..." : "선택한 지표 데이터 불러오기"}
             </Button>
           </div>
 

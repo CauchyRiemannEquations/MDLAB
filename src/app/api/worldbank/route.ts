@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
     countries: countriesParam,
     startYear: sp.get("startYear") ?? 2000,
     endYear: sp.get("endYear") ?? 2024,
+    label: sp.get("label") ?? undefined,
   });
 
   if (!parsed.success) {

@@ -8,24 +8,23 @@ test.beforeAll(() => {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 });
 
-test("간소화된 메인 화면, 실제 데이터 진입 카드, 진로별 키워드 및 API 상태 확인", async ({
-  page,
-}) => {
+test("미니멀 메인 화면 진입 및 API 상태 확인", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /실제 데이터로 직접 하는/ })
+    page.getByRole("heading", { name: "실제 데이터로 탐구하는 미적분Ⅰ" })
   ).toBeVisible();
-  await expect(page.getByText("새로운 탐구 시작")).toBeVisible();
-  await expect(page.getByText("World Bank 실제 통계")).toBeVisible();
-  await expect(page.getByText("네이버 검색어 트렌드")).toBeVisible();
-  await expect(page.getByText("구글 트렌드 · 엑셀 업로드")).toBeVisible();
-  await expect(page.locator("#career-topics").getByText("의학·보건")).toBeVisible();
-  await expect(page.locator("#career-topics").getByText("컴퓨터·AI")).toBeVisible();
+  await expect(page.getByRole("link", { name: /새로운 탐구 시작/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "먼저 예시로 둘러보기" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "교사 가이드" })).toBeVisible();
 
   await page.screenshot({
     path: path.join(SCREENSHOT_DIR, "01-home-desktop.png"),
     fullPage: false,
   });
+
+  // 새로운 탐구 시작 클릭 -> 1단계 진입 확인
+  await page.getByRole("link", { name: /새로운 탐구 시작/ }).click();
+  await expect(page.getByText("Step 1 · 탐구 주제 선정")).toBeVisible();
 
   // API 비활성 상태에서 /api/naver/status 확인
   const statusRes = await page.request.get("/api/naver/status");
@@ -34,20 +33,48 @@ test("간소화된 메인 화면, 실제 데이터 진입 카드, 진로별 키�
   expect(statusJson.enabled).toBe(false);
 });
 
-test("인앱 World Bank 실제 통계 조회(한국 vs 일본) 및 그래프 시각화 연결 확인", async ({
+test("인앱 World Bank 한글 자유 검색(자동 번역) 및 국가 비교 그래프 연결 확인", async ({
   page,
 }) => {
-  // 오프라인/사내 프록시 환경에서도 결정론적으로 E2E 검증되도록 /api/worldbank 응답 모의
-  await page.route("**/api/worldbank**", async (route) => {
+  await page.route("**/api/worldbank/search**", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
         ok: true,
         data: {
-          indicatorId: "SP.DYN.TFRT.IN",
-          indicatorLabel: "합계출산율",
-          unit: "명",
+          query: "청년 실업",
+          translatedQuery: "unemployment youth",
+          usedAutoTranslation: true,
+          catalogSize: 1459,
+          totalMatches: 4,
+          results: [
+            {
+              id: "SL.UEM.1524.ZS",
+              labelKo: "청년 실업률 (15~24세 노동력 대비 %)",
+              nameEn: "Unemployment, youth total (% of total labor force ages 15-24)",
+              unitHint: "%",
+              topic: "Social Protection & Labor",
+              note: "Youth unemployment refers to the share of the labor force ages 15-24 without work.",
+              isCurated: false,
+            },
+          ],
+        },
+      }),
+    });
+  });
+
+  await page.route("**/api/worldbank?*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        data: {
+          indicatorId: "SL.UEM.1524.ZS",
+          indicatorLabel: "청년 실업률 (15~24세 노동력 대비 %)",
+          originalNameEn: "Unemployment, youth total (% of total labor force ages 15-24)",
+          unit: "%",
           startYear: 2000,
           endYear: 2024,
           countries: [
@@ -55,36 +82,36 @@ test("인앱 World Bank 실제 통계 조회(한국 vs 일본) 및 그래프 시
             { code: "JPN", name: "일본" },
           ],
           cached: false,
-          sourceUrl: "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN",
+          sourceUrl: "https://data.worldbank.org/indicator/SL.UEM.1524.ZS",
           series: [
             {
-              id: "wb-KOR-SP.DYN.TFRT.IN",
-              name: "대한민국 · 합계출산율",
-              unit: "명",
-              metricKind: "custom",
+              id: "wb-KOR-SL.UEM.1524.ZS",
+              name: "대한민국 · 청년 실업률 (15~24세 노동력 대비 %)",
+              unit: "%",
+              metricKind: "rate",
               nonNegative: true,
               points: [
-                { date: "2000-01-01", value: 1.48 },
-                { date: "2005-01-01", value: 1.09 },
-                { date: "2010-01-01", value: 1.23 },
-                { date: "2015-01-01", value: 1.24 },
-                { date: "2020-01-01", value: 0.84 },
-                { date: "2023-01-01", value: 0.72 },
+                { date: "2000-01-01", value: 10.2 },
+                { date: "2005-01-01", value: 10.1 },
+                { date: "2010-01-01", value: 9.8 },
+                { date: "2015-01-01", value: 10.5 },
+                { date: "2020-01-01", value: 10.7 },
+                { date: "2023-01-01", value: 5.9 },
               ],
             },
             {
-              id: "wb-JPN-SP.DYN.TFRT.IN",
-              name: "일본 · 합계출산율",
-              unit: "명",
-              metricKind: "custom",
+              id: "wb-JPN-SL.UEM.1524.ZS",
+              name: "일본 · 청년 실업률 (15~24세 노동력 대비 %)",
+              unit: "%",
+              metricKind: "rate",
               nonNegative: true,
               points: [
-                { date: "2000-01-01", value: 1.36 },
-                { date: "2005-01-01", value: 1.26 },
-                { date: "2010-01-01", value: 1.39 },
-                { date: "2015-01-01", value: 1.45 },
-                { date: "2020-01-01", value: 1.33 },
-                { date: "2023-01-01", value: 1.2 },
+                { date: "2000-01-01", value: 9.2 },
+                { date: "2005-01-01", value: 8.6 },
+                { date: "2010-01-01", value: 9.4 },
+                { date: "2015-01-01", value: 5.5 },
+                { date: "2020-01-01", value: 4.5 },
+                { date: "2023-01-01", value: 4.0 },
               ],
             },
           ],
@@ -94,9 +121,21 @@ test("인앱 World Bank 실제 통계 조회(한국 vs 일본) 및 그래프 시
   });
 
   await page.goto("/workspace?mode=new&source=worldbank");
-  await expect(page.getByText("1. 관심 지표 선택 (World Bank 공식 통계)")).toBeVisible();
-  await page.getByRole("button", { name: "World Bank 실제 데이터 불러오기" }).click();
-  await expect(page.getByText(/적용됨: 대한민국 · 합계출산율 vs 일본 · 합계출산율/)).toBeVisible();
+  await expect(
+    page.getByText("World Bank 전체 통계 검색 (한글 · 영어 지원)")
+  ).toBeVisible();
+
+  await page.locator("#wb-search-input").fill("청년 실업");
+  await page.getByRole("button", { name: "지표 검색" }).click();
+  await expect(page.getByText(/unemployment youth/)).toBeVisible();
+  await expect(
+    page.getByText("청년 실업률 (15~24세 노동력 대비 %)").first()
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "선택한 지표 데이터 불러오기" }).click();
+  await expect(
+    page.getByText(/적용됨: 대한민국 · 청년 실업률/)
+  ).toBeVisible();
 
   await page.screenshot({
     path: path.join(SCREENSHOT_DIR, "08-worldbank-collect.png"),
@@ -105,7 +144,7 @@ test("인앱 World Bank 실제 통계 조회(한국 vs 일본) 및 그래프 시
 
   await page.getByRole("button", { name: "바로 그래프 보기" }).click();
   await expect(
-    page.getByRole("heading", { name: "대한민국 · 합계출산율" })
+    page.getByRole("heading", { name: "대한민국 · 청년 실업률 (15~24세 노동력 대비 %)" })
   ).toBeVisible();
   await expect(page.getByText("단위: 년", { exact: false })).toBeVisible();
 });
