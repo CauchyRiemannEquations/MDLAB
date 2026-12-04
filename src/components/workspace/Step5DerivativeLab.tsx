@@ -14,7 +14,9 @@ import {
   type EChartCanvasHandle,
 } from "@/components/charts/EChartCanvas";
 import { MathFormula } from "@/components/math/MathFormula";
+import { InterpretationGuideBox } from "@/components/workspace/InterpretationGuideBox";
 import { buildDerivativeChartOption } from "@/lib/charts/chartOptions";
+import { buildDerivativeMeaningGuide } from "@/lib/math/interpretationGuide";
 import {
   averageRateOfChange,
   type IntervalCalculusAnalysis,
@@ -147,6 +149,26 @@ export function Step5DerivativeLab({
         ? 6
         : project.modeling.displayDecimals,
   });
+
+  const derivativeGuide = useMemo(() => {
+    if (!primarySeries) return undefined;
+    return buildDerivativeMeaningGuide({
+      series: primarySeries,
+      timeUnit: project.visualization.timeUnit,
+    });
+  }, [primarySeries, project.visualization.timeUnit]);
+
+  const shapeSummary = useMemo(() => {
+    if (!calculus) return "변화 추세 분석 중";
+    const segments = calculus.monotonicIntervals.map((iv) =>
+      iv.behavior === "increasing"
+        ? "증가"
+        : iv.behavior === "decreasing"
+          ? "감소"
+          : "일정"
+    );
+    return `구간 내 변화 패턴: ${segments.join(" → ")}`;
+  }, [calculus]);
 
   // 탐구 A 검증
   const handleVerifyAvgRate = () => {
@@ -331,14 +353,28 @@ export function Step5DerivativeLab({
           <EChartCanvas
             ref={chartRef}
             option={chartOption}
-            height={500}
+            height={440}
             ariaLabel="미분 탐구 실험실 그래프"
           />
         </div>
 
-        <p className="mt-2.5 text-xs text-slate-500">
-          <strong>학생 탐구 원칙:</strong> 계산 결과는 처음부터 공개하지 않습니다. 먼저 종이나 암산으로 직접 계산해 입력해 보고, 막히면 단계별 힌트를 열어 확인하세요.
-        </p>
+        {/* 규칙 기반 미분 의미 귀띔 + 선택적 Gemini AI 맥락 귀띔 */}
+        {primarySeries && derivativeGuide && (
+          <InterpretationGuideBox
+            stage="derivative"
+            derivativeGuide={derivativeGuide}
+            aiContext={{
+              stage: "derivative",
+              seriesName: primarySeries.name,
+              unit: primarySeries.unit || "값",
+              timeUnitLabel: unitLabel,
+              startDate: indexedPoints[0]?.date ?? "",
+              endDate: indexedPoints[indexedPoints.length - 1]?.date ?? "",
+              degree: project.modeling.degree,
+              shapeSummary,
+            }}
+          />
+        )}
       </div>
 
       {/* 우측 탐구 활동 패널 */}

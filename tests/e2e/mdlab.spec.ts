@@ -175,6 +175,7 @@ test("표준 포물선 모델 f(x)=-3(x-3)^2+30 전체 8단계 탐구, 자동 �
   // 5단계: 미분 탐구 실험실
   await page.getByRole("button", { name: /다음: 미분 탐구 실험실/ }).click();
   await expect(page.getByText("탐구 A. 두 시점 사이의 평균변화율")).toBeVisible();
+  await expect(page.getByText("이 그래프에서 미분 f'(x)가 뜻하는 것")).toBeVisible();
 
   // 탐구 C: 도함수 직접 입력 (-6x + 18) 검증
   await page.getByRole("button", { name: /탐구 C · 도함수와 증감/ }).click();
@@ -190,6 +191,7 @@ test("표준 포물선 모델 f(x)=-3(x-3)^2+30 전체 8단계 탐구, 자동 �
   // 6단계: 정적분 탐구 실험실
   await page.getByRole("button", { name: /다음: 정적분 탐구 실험실/ }).click();
   await expect(page.getByText("적분 구간 [a, b] 설정 및 직접 계산")).toBeVisible();
+  await expect(page.getByText("이 그래프에서 정적분이 뜻하는 것")).toBeVisible();
   await page.locator("#integral-answer").fill("126");
   await page.getByRole("button", { name: "검산하기" }).click();
   await expect(page.getByText(/정확합니다!/)).toBeVisible();

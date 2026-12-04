@@ -15,7 +15,9 @@ import {
   type EChartCanvasHandle,
 } from "@/components/charts/EChartCanvas";
 import { MathFormula } from "@/components/math/MathFormula";
+import { InterpretationGuideBox } from "@/components/workspace/InterpretationGuideBox";
 import { buildIntegralChartOption } from "@/lib/charts/chartOptions";
+import { buildIntegralMeaningGuide } from "@/lib/math/interpretationGuide";
 import {
   analyzeAreaBetweenCurves,
   analyzeDefiniteIntegral,
@@ -100,6 +102,27 @@ export function Step6IntegralLab({
     () => discretePointsInRange.reduce((acc, p) => acc + p.y, 0),
     [discretePointsInRange]
   );
+
+  const integralGuide = useMemo(() => {
+    if (!primarySeries) return undefined;
+    return buildIntegralMeaningGuide({
+      series: primarySeries,
+      comparisonSeries,
+      timeUnit: project.visualization.timeUnit,
+      a,
+      b,
+      hasNegativeRegion: integralAnalysis.subIntervals.some(
+        (s) => s.sign === "negative"
+      ),
+    });
+  }, [
+    primarySeries,
+    comparisonSeries,
+    project.visualization.timeUnit,
+    a,
+    b,
+    integralAnalysis.subIntervals,
+  ]);
 
   const chartOption = useMemo(
     () =>
@@ -247,13 +270,37 @@ export function Step6IntegralLab({
           <EChartCanvas
             ref={chartRef}
             option={chartOption}
-            height={470}
+            height={430}
             ariaLabel="정적분 음영 그래프"
           />
         </div>
 
+        {/* 규칙 기반 정적분 의미 귀띔 + 선택적 Gemini AI 맥락 귀띔 */}
+        {primarySeries && integralGuide && (
+          <InterpretationGuideBox
+            stage="integral"
+            integralGuide={integralGuide}
+            aiContext={{
+              stage: "integral",
+              seriesName: primarySeries.name,
+              comparisonName: comparisonSeries?.name,
+              unit: primarySeries.unit || "값",
+              timeUnitLabel: unitLabel,
+              startDate: indexedPoints[0]?.date ?? "",
+              endDate: indexedPoints[indexedPoints.length - 1]?.date ?? "",
+              degree: project.modeling.degree,
+              shapeSummary: `적분 구간 [${a.toFixed(1)}, ${b.toFixed(1)}] (${unitLabel}), 구간 길이 ${Math.abs(b - a).toFixed(1)}${unitLabel}`,
+              extraNote: integralAnalysis.rootsInInterval.length > 0
+                ? "구간 내에 x축 아래(음수) 영역이 포함됨"
+                : comparisonSeries
+                  ? `${comparisonSeries.name}과(와) 두 곡선 사이 넓이 비교 가능`
+                  : undefined,
+            }}
+          />
+        )}
+
         {/* 중요 개념 안내 배너 */}
-        <div className="mt-3 space-y-2">
+        <div className="mt-2.5 space-y-2">
           {isTrendMetric && (
             <div className="flex items-start gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs text-indigo-950">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
