@@ -240,7 +240,7 @@ test("표준 포물선 모델 f(x)=-3(x-3)^2+30 전체 8단계 탐구, 자동 �
   await page.emulateMedia({ media: "screen" });
 });
 
-test("CSV·구글 트렌드 붙여넣기 업로드 동작 확인", async ({
+test("CSV 붙여넣기 업로드 동작 확인", async ({
   page,
 }) => {
   await page.goto("/workspace?mode=new&source=upload");

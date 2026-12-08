@@ -71,7 +71,7 @@ describe("CSV / TSV / XLSX 파싱, 중복 날짜, 누락값 및 불규칙 간격
     expect(resDupError.issues.some((i) => i.kind === "duplicate_date")).toBe(true);
   });
 
-  it("구글 트렌드 multiTimeline.csv의 상단 메타데이터와 '<1' 값을 자동으로 파싱한다", () => {
+  it("CSV 상단 메타데이터와 '<1' 값을 자동으로 파싱한다", () => {
     const googleTrendsCsv = [
       "카테고리: 모든 카테고리",
       "",

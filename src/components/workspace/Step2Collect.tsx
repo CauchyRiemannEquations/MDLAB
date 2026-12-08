@@ -171,7 +171,7 @@ export function Step2Collect({
   const [newsLoading, setNewsLoading] = useState(false);
   const [newsError, setNewsError] = useState<string | null>(null);
 
-  // 4. CSV / XLSX / 구글 트렌드 / 붙여넣기 상태
+  // 4. CSV / XLSX / 붙여넣기 상태
   const [pastedText, setPastedText] = useState("");
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const [uploadedBuffer, setUploadedBuffer] = useState<ArrayBuffer | null>(null);
@@ -534,7 +534,7 @@ export function Step2Collect({
     }
   };
 
-  // CSV / XLSX / 구글 트렌드 업로드 처리
+  // CSV / XLSX 파일 업로드 처리
   const handleFileUpload = async (file: File) => {
     setUploadStatusMsg(null);
     setParseIssues([]);
@@ -738,7 +738,7 @@ export function Step2Collect({
           },
           {
             id: "upload",
-            label: "CSV · 엑셀 / 구글 트렌드",
+            label: "CSV · 엑셀 업로드",
             icon: FileSpreadsheet,
           },
           {
@@ -1403,36 +1403,21 @@ export function Step2Collect({
         </div>
       )}
 
-      {/* 탭 3: CSV / XLSX / 구글 트렌드 업로드 및 붙여넣기 */}
+      {/* 탭 3: CSV / XLSX 업로드 및 붙여넣기 */}
       {activeTab === "upload" && (
-        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-teal-200 bg-teal-50/60 px-3.5 py-2.5 text-xs text-teal-950">
-            <span>
-              <strong>구글 트렌드 CSV 자동 지원:</strong> 상단 메타데이터와 <code>&lt;1</code> 값을 자동 보정합니다. 기상청·빅카인즈·네이버 데이터랩 엑셀도 바로 올릴 수 있습니다.
-            </span>
-            <a
-              href="https://trends.google.co.kr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 font-semibold text-teal-800 hover:underline"
-            >
-              구글 트렌드 열기
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          </div>
-
+        <div className="space-y-5 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-6 shadow-xs">
           <div className="grid gap-5 lg:grid-cols-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-[#131b2e]">
                 1) CSV · XLSX 파일 업로드
               </h2>
-              <label className="mt-2.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-7 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30">
-                <Upload className="h-7 w-7 text-indigo-600" />
-                <span className="mt-2 text-sm font-medium text-slate-800">
+              <label className="mt-2.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#c5d6e5] bg-[#f4f8fc]/70 px-4 py-7 text-center transition-colors hover:border-[#006194] hover:bg-[#cce5ff]/25">
+                <Upload className="h-7 w-7 text-[#006194]" />
+                <span className="mt-2 text-sm font-medium text-[#131b2e]">
                   파일 선택하기 (.csv, .xlsx, .tsv)
                 </span>
-                <span className="mt-1 text-xs text-slate-500">
-                  구글 트렌드 multiTimeline.csv · 기상청 · 빅카인즈 · 공공데이터
+                <span className="mt-1 text-xs text-[#5a6875]">
+                  기상청 · KOSIS · 공공데이터 · 직접 정리한 표 파일
                 </span>
                 <input
                   type="file"
