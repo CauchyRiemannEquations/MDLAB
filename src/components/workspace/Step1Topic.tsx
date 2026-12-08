@@ -96,28 +96,46 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#d5e2ec]/80 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#006194]">
             <Compass className="h-4 w-4" />
-            Step 1 · 탐구 주제 선정
+            Step 6 · 보고서 주제·동기 설정
           </div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            수학적 모델링으로 탐구할 현상 정하기
+          <h1 className="mt-1 text-2xl font-bold text-[#131b2e]">
+            분석한 데이터를 바탕으로 보고서 주제·동기 정리하기
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            시간에 따라 변화하는 현상을 고르면 다항함수로 근사하고 변화율(미분)과 누적량(정적분)을 직접 분석할 수 있습니다.
+          <p className="mt-1 text-sm text-[#3f4850]">
+            앞선 단계에서 수집하고 미분·정적분으로 탐구한 결과를 바탕으로 보고서 제목, 탐구 동기, 핵심 질문을 정리합니다.
           </p>
         </div>
-        <Button onClick={onNext} size="lg">
-          다음: 실제 데이터 수집
+        <Button onClick={onNext} variant="gradient" size="lg">
+          다음: 탐구 결과 정리
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
 
+      {/* 현재 탐구 중인 데이터 요약 (자료 탐색 후 보고서 설정 시 참고용) */}
+      {project.dataset.series.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#b8dfff]/70 bg-[#cce5ff]/25 px-4 py-3 text-xs text-[#004b73]">
+          <div>
+            <strong>현재 분석 중인 데이터:</strong>{" "}
+            {project.dataset.series.map((s) => s.name).join(" vs ")}
+            {project.dataset.source?.sourceLabel && (
+              <span className="ml-1.5 text-[#3f4850]">
+                ({project.dataset.source.sourceLabel})
+              </span>
+            )}
+          </div>
+          <span className="font-mono text-[#006194]">
+            {project.dataset.series[0]?.points.length ?? 0}개 시점
+          </span>
+        </div>
+      )}
+
       {/* 입력 영역 */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
+        <div className="space-y-5 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-6 shadow-xs lg:col-span-7">
           <div>
             <label htmlFor="topic-title" className="block text-sm font-semibold text-slate-800">
               탐구 제목
@@ -279,7 +297,7 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
         </div>
 
         {/* 분야별 추천 주제 패널 */}
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <div className="space-y-3 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-5 shadow-xs lg:col-span-5">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-teal-600" />
             <h2 className="text-sm font-bold text-slate-900">

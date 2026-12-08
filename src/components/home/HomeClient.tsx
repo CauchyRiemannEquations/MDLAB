@@ -11,12 +11,12 @@ import {
 import { Button } from "@/components/ui/button";
 
 const STEP_LABELS: Record<string, string> = {
-  topic: "1단계 · 주제",
-  collect: "2단계 · 데이터",
-  visualize: "3단계 · 그래프",
-  modeling: "4단계 · 모델링",
-  derivative: "5단계 · 미분",
-  integral: "6단계 · 적분",
+  collect: "1단계 · 데이터",
+  visualize: "2단계 · 그래프",
+  modeling: "3단계 · 모델링",
+  derivative: "4단계 · 미분",
+  integral: "5단계 · 적분",
+  topic: "6단계 · 주제·동기",
   summary: "7단계 · 정리",
   report: "8단계 · 보고서",
 };

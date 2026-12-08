@@ -31,7 +31,7 @@ export function createEmptyProject(overrides?: Partial<InquiryProject["topic"]>)
     version: 1,
     createdAt: now,
     updatedAt: now,
-    currentStep: "topic",
+    currentStep: "collect",
     topic: {
       title: overrides?.title ?? "",
       careerField: overrides?.careerField ?? "의학·보건",

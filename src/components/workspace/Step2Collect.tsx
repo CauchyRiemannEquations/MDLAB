@@ -671,20 +671,20 @@ export function Step2Collect({
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
       {/* 상단 제목 */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#d5e2ec]/80 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#006194]">
             <Database className="h-4 w-4" />
-            Step 2 · 실제 데이터 수집
+            Step 1 · 실제 데이터 수집
           </div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            실제 시계열 데이터 불러오기
+          <h1 className="mt-1 text-2xl font-bold text-[#131b2e]">
+            실제 시계열 데이터 자유롭게 찾기
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            World Bank 공식 통계, 네이버 검색어 트렌드, 또는 구글 트렌드·공공데이터 CSV/엑셀 파일을 선택하세요.
+          <p className="mt-1 text-sm text-[#3f4850]">
+            관심 있는 데이터를 먼저 자유롭게 찾아 그래프와 미분·적분으로 분석한 뒤, 후반 단계에서 보고서 주제와 동기를 정리할 수 있습니다.
           </p>
         </div>
-        <Button onClick={onNext} size="lg" disabled={!hasDataset}>
+        <Button onClick={onNext} variant="gradient" size="lg" disabled={!hasDataset}>
           다음: 데이터 시각화
           <ArrowRight className="h-4 w-4" />
         </Button>

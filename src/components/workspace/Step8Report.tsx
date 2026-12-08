@@ -305,7 +305,7 @@ export function Step8Report({
             1. 탐구 동기 및 배경
           </h3>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
-            {project.topic.motivation || "작성된 내용이 없습니다. (1단계에서 입력)"}
+            {project.topic.motivation || "작성된 내용이 없습니다. (6단계에서 입력)"}
           </p>
         </section>
 
@@ -413,7 +413,7 @@ export function Step8Report({
           {!project.report.chartSnapshots.rawChart &&
             !project.report.chartSnapshots.modelChart && (
               <p className="rounded-lg border border-dashed border-slate-300 p-3 text-xs text-slate-500">
-                3·4·5·6단계에서 &lsquo;다음&rsquo; 버튼 또는 &lsquo;PNG 저장&rsquo; 버튼을 누르면 그래프 이미지가 이곳에 자동으로 첨부됩니다.
+                2·3·4·5단계에서 &lsquo;다음&rsquo; 버튼 또는 &lsquo;PNG 저장&rsquo; 버튼을 누르면 그래프 이미지가 이곳에 자동으로 첨부됩니다.
               </p>
             )}
           {project.visualization.observationNote && (
@@ -443,7 +443,7 @@ export function Step8Report({
             )}
           </div>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
-            {project.modeling.selectionReason || "모델 선택 이유를 4단계에서 작성해 주세요."}
+            {project.modeling.selectionReason || "모델 선택 이유를 3단계에서 작성해 주세요."}
           </p>
         </section>
 

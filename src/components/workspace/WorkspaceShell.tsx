@@ -50,12 +50,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/form-elements";
 
 const STEPS: Array<{ id: StepId; short: string; label: string }> = [
-  { id: "topic", short: "1", label: "탐구 주제 선정" },
-  { id: "collect", short: "2", label: "실제 데이터 수집" },
-  { id: "visualize", short: "3", label: "데이터 시각화" },
-  { id: "modeling", short: "4", label: "다항함수 모델링" },
-  { id: "derivative", short: "5", label: "미분 탐구" },
-  { id: "integral", short: "6", label: "적분 탐구" },
+  { id: "collect", short: "1", label: "실제 데이터 수집" },
+  { id: "visualize", short: "2", label: "데이터 시각화" },
+  { id: "modeling", short: "3", label: "다항함수 모델링" },
+  { id: "derivative", short: "4", label: "미분 탐구" },
+  { id: "integral", short: "5", label: "적분 탐구" },
+  { id: "topic", short: "6", label: "보고서 주제·동기" },
   { id: "summary", short: "7", label: "탐구 결과 정리" },
   { id: "report", short: "8", label: "보고서 내보내기" },
 ];
@@ -594,7 +594,6 @@ function WorkspaceShellInner({
                 (["visualize", "modeling"].includes(st.id) && !hasData) ||
                 (["derivative", "integral"].includes(st.id) && !hasModel);
               const done =
-                (st.id === "topic" && Boolean(project.topic.title || project.topic.mainKeyword)) ||
                 (st.id === "collect" && hasData) ||
                 (st.id === "visualize" && hasData && project.currentStep !== "collect") ||
                 (st.id === "modeling" && hasModel) ||
@@ -602,6 +601,12 @@ function WorkspaceShellInner({
                   (project.derivativeLab.derivativeExpr.verified === true ||
                     project.derivativeLab.avgRate.verified === true)) ||
                 (st.id === "integral" && project.integralLab.verified === true) ||
+                (st.id === "topic" &&
+                  Boolean(
+                    project.topic.title.trim() &&
+                      (project.topic.motivation.trim() ||
+                        project.topic.researchQuestions.some((q) => q.trim()))
+                  )) ||
                 (st.id === "summary" && Boolean(project.summary.conclusion.trim()));
 
               return (
@@ -651,13 +656,6 @@ function WorkspaceShellInner({
 
         {/* 단계별 메인 컨텐츠 */}
         <main className="min-w-0 flex-1">
-          {project.currentStep === "topic" && (
-            <Step1Topic
-              project={project}
-              onUpdate={handleUpdate}
-              onNext={() => goToStep("collect")}
-            />
-          )}
           {project.currentStep === "collect" && (
             <Step2Collect
               project={project}
@@ -711,6 +709,13 @@ function WorkspaceShellInner({
               comparisonCoeffs={comparisonCoeffs}
               onUpdate={handleUpdate}
               onCaptureSnapshot={handleCaptureSnapshot}
+              onNext={() => goToStep("topic")}
+            />
+          )}
+          {project.currentStep === "topic" && (
+            <Step1Topic
+              project={project}
+              onUpdate={handleUpdate}
               onNext={() => goToStep("summary")}
             />
           )}

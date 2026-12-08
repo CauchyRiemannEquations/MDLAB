@@ -179,7 +179,7 @@ export function Step4Modeling({
   if (!primarySeries || indexedPoints.length < 2) {
     return (
       <div className="p-8 text-center text-sm text-slate-600">
-        모델링할 데이터가 부족합니다. 2~3단계에서 2개 이상의 데이터를 선택해 주세요.
+        모델링할 데이터가 부족합니다. 1~2단계에서 2개 이상의 데이터를 선택해 주세요.
       </div>
     );
   }
@@ -285,7 +285,7 @@ export function Step4Modeling({
               {regression.message}
             </p>
             <p className="mt-2 text-xs text-rose-700">
-              더 낮은 차수(일차·이차)를 선택하거나 3단계에서 분석 구간을 넓혀 주세요.
+              더 낮은 차수(일차·이차)를 선택하거나 2단계에서 분석 구간을 넓혀 주세요.
             </p>
           </div>
         ) : (

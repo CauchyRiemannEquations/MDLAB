@@ -300,7 +300,7 @@ export function Step5DerivativeLab({
   if (!calculus || indexedPoints.length < 2) {
     return (
       <div className="p-8 text-center text-sm text-slate-600">
-        먼저 4단계에서 다항함수 모델을 확정해 주세요.
+        먼저 3단계에서 다항함수 모델을 확정해 주세요.
       </div>
     );
   }

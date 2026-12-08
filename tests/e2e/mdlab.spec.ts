@@ -21,9 +21,9 @@ test("미니멀 메인 화면 진입 및 API 상태 확인", async ({ page }) =>
     fullPage: false,
   });
 
-  // 새로운 탐구 시작 클릭 -> 1단계 진입 확인
+  // 새로운 탐구 시작 클릭 -> 1단계(실제 데이터 수집)로 바로 진입 확인
   await page.getByRole("link", { name: /새로운 탐구 시작/ }).click();
-  await expect(page.getByText("Step 1 · 탐구 주제 선정")).toBeVisible();
+  await expect(page.getByText("Step 1 · 실제 데이터 수집")).toBeVisible();
 
   // API 비활성 상태에서 /api/naver/status 확인
   const statusRes = await page.request.get("/api/naver/status");
@@ -199,6 +199,13 @@ test("표준 포물선 모델 f(x)=-3(x-3)^2+30 전체 8단계 탐구, 자동 �
     path: path.join(SCREENSHOT_DIR, "04-integral-lab.png"),
     fullPage: false,
   });
+
+  // 6단계: 보고서 주제·동기 설정 (자료 탐색 및 미분·적분 분석 이후)
+  await page.getByRole("button", { name: /다음: 보고서 주제·동기 설정/ }).click();
+  await expect(page.getByText("Step 6 · 보고서 주제·동기 설정")).toBeVisible();
+  await page
+    .locator("#topic-motivation")
+    .fill("포물선 형태 데이터의 변화율과 누적량을 미분·정적분으로 분석해 보았다.");
 
   // 7단계: 탐구 결과 정리
   await page.getByRole("button", { name: /다음: 탐구 결과 정리/ }).click();

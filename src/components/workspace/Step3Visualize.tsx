@@ -143,7 +143,7 @@ export function Step3Visualize({
   if (!primarySeries) {
     return (
       <div className="p-8 text-center text-sm text-slate-600">
-        먼저 2단계에서 데이터를 불러와 주세요.
+        먼저 1단계에서 데이터를 불러와 주세요.
       </div>
     );
   }
