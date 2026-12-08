@@ -151,9 +151,9 @@ export function Step3Visualize({
   const unitLabel = getTimeUnitLabel(project.visualization.timeUnit);
 
   return (
-    <div className="grid min-h-[calc(100vh-56px)] grid-cols-1 lg:grid-cols-12">
-      {/* 중앙 대형 인터랙티브 그래프 영역 */}
-      <div className="flex flex-col border-b border-slate-200 bg-white p-4 lg:col-span-8 lg:border-r lg:border-b-0">
+    <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-5 p-4 lg:grid-cols-12 lg:p-6">
+      {/* 중앙 대형 인터랙티브 그래프 영역 (Stitch 스튜디오 카드) */}
+      <div className="flex flex-col rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-5 shadow-xs lg:col-span-8">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-base font-bold text-slate-900">
@@ -255,7 +255,7 @@ export function Step3Visualize({
       </div>
 
       {/* 우측 설정 및 관찰 패널 */}
-      <div className="flex flex-col justify-between space-y-5 bg-slate-50/70 p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between space-y-4 lg:col-span-4">
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
             <h2 className="text-sm font-bold text-slate-900">그래프 표시 설정</h2>
@@ -492,6 +492,7 @@ export function Step3Visualize({
 
         <Button
           type="button"
+          variant="gradient"
           size="lg"
           className="w-full"
           disabled={indexed.length < 2}

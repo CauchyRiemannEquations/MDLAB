@@ -4,23 +4,29 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007bb9]/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.98]",
   {
     variants: {
       variant: {
-        default: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs",
-        teal: "bg-teal-600 text-white hover:bg-teal-700 shadow-xs",
+        default:
+          "bg-[#006194] text-white hover:bg-[#007bb9] shadow-sm shadow-[#006194]/18",
+        gradient:
+          "bg-gradient-to-r from-[#006194] to-[#006b5f] text-white hover:opacity-95 shadow-sm shadow-[#006194]/18",
+        teal:
+          "bg-[#006b5f] text-white hover:bg-[#007a6c] shadow-sm shadow-[#006b5f]/15",
         secondary:
-          "bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200",
+          "bg-[#eef5fb] text-[#131b2e] hover:bg-[#e1effa] border border-[#d6e4f0]",
         outline:
-          "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400",
-        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
-        destructive: "bg-rose-600 text-white hover:bg-rose-700",
+          "border border-[#cdd9e5] bg-white text-[#131b2e] hover:bg-[#f1f7fc] hover:border-[#9ec4e2]",
+        ghost:
+          "text-[#3f4850] hover:bg-[#eaf4fd] hover:text-[#006194]",
+        destructive:
+          "bg-[#ba1a1a] text-white hover:bg-[#93000a]",
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-lg px-5 text-base",
+        sm: "h-8 rounded-lg px-3 text-xs",
+        lg: "h-11 rounded-xl px-5 text-sm font-semibold",
         icon: "h-9 w-9",
       },
     },

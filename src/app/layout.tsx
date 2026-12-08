@@ -33,7 +33,7 @@ export default function RootLayout({
       lang="ko"
       className={`${notoSansKr.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+      <body className="min-h-full bg-[#f8fbfd] text-[#131b2e] font-sans selection:bg-[#cce5ff] selection:text-[#001d31]">
         {children}
       </body>
     </html>

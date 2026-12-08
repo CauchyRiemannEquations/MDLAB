@@ -473,21 +473,21 @@ function WorkspaceShellInner({
   const hasModel = activeCoeffs.length > 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      {/* 상단 고정 헤더 (인쇄 시 숨김) */}
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur md:px-5">
+    <div className="flex min-h-screen flex-col bg-[#f8fbfd] text-[#131b2e]">
+      {/* 상단 고정 헤더 (Stitch 에어리 반투명 바 · 인쇄 시 숨김) */}
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#d5e2ec]/70 bg-white/85 px-4 backdrop-blur-md md:px-6">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href="/"
-            className="flex items-center gap-2 font-bold tracking-tight text-slate-900 hover:text-indigo-600"
+            className="flex items-center gap-2 font-bold tracking-tight text-[#131b2e] transition-colors hover:text-[#006194]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 font-mono text-xs font-bold text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#007bb9] to-[#006b5f] font-mono text-xs font-semibold text-white shadow-xs">
               ∫dx
             </span>
             <span className="text-base">MDLAB</span>
           </Link>
-          <span className="hidden text-slate-300 sm:inline">/</span>
-          <span className="hidden truncate text-sm font-medium text-slate-700 sm:inline max-w-[260px]">
+          <span className="hidden text-[#bfd0de] sm:inline">/</span>
+          <span className="hidden truncate text-sm font-medium text-[#3f4850] sm:inline max-w-[280px]">
             {project.topic.title || project.topic.mainKeyword || "새 모델링 탐구"}
           </span>
           {project.dataset.source?.isSample && (
@@ -498,8 +498,9 @@ function WorkspaceShellInner({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <span className="hidden items-center gap-1 text-xs text-slate-500 xl:inline-flex">
-            <Save className="h-3.5 w-3.5 text-emerald-600" />
+          <span className="hidden items-center gap-1.5 rounded-full bg-[#71f8e4]/35 px-2.5 py-1 text-xs font-medium text-[#005048] xl:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#006b5f]" />
+            <Save className="h-3 w-3 text-[#006b5f]" />
             {saveNotice}
           </span>
 
@@ -537,6 +538,7 @@ function WorkspaceShellInner({
             type="button"
             variant="ghost"
             size="sm"
+            className="text-[#006194] hover:bg-[#cce5ff]/40"
             onClick={() => {
               const fresh = createEmptyProject();
               setProject(fresh);
@@ -546,9 +548,9 @@ function WorkspaceShellInner({
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">새 탐구</span>
           </Button>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="rounded-full bg-[#f4f8fc]/90">
             <Link href="/teacher">
-              <GraduationCap className="h-4 w-4" />
+              <GraduationCap className="h-4 w-4 text-[#006194]" />
               <span className="hidden sm:inline">활용 가이드</span>
             </Link>
           </Button>
@@ -558,7 +560,7 @@ function WorkspaceShellInner({
       {/* 모바일·태블릿용 가로 단계 바 */}
       <nav
         aria-label="탐구 단계 이동 (모바일)"
-        className="no-print flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 lg:hidden"
+        className="no-print flex gap-1.5 overflow-x-auto border-b border-[#d5e2ec]/70 bg-white/90 px-3 py-2 lg:hidden"
       >
         {STEPS.map((st) => {
           const active = project.currentStep === st.id;
@@ -573,8 +575,8 @@ function WorkspaceShellInner({
               onClick={() => goToStep(st.id)}
               className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 ${
                 active
-                  ? "border-indigo-600 bg-indigo-600 text-white"
-                  : "border-slate-200 bg-slate-50 text-slate-700"
+                  ? "border-[#006194] bg-[#006194] text-white"
+                  : "border-[#d5e2ec] bg-[#f4f8fc] text-[#3f4850]"
               }`}
             >
               {st.short}. {st.label}
@@ -584,15 +586,15 @@ function WorkspaceShellInner({
       </nav>
 
       {/* 본문 2단(좌측 8단계 네비게이션 + 우측 단계별 캔버스/분석 영역) */}
-      <div className="flex flex-1">
+      <div className="ambient-daylight-wash flex flex-1">
         {/* 데스크톱 좌측 탐구 단계 사이드바 */}
         <aside
           aria-label="탐구 단계 목록"
-          className="no-print hidden w-56 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 lg:flex"
+          className="no-print hidden w-56 shrink-0 flex-col justify-between border-r border-[#d5e2ec]/70 bg-white/90 px-3 py-4 backdrop-blur-xs lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-56px)] lg:overflow-y-auto"
         >
           <div className="space-y-1">
-            <div className="px-2.5 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              탐구 워크스페이스
+            <div className="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wider text-[#6f7e8c]">
+              탐구 단계
             </div>
             {STEPS.map((st) => {
               const active = project.currentStep === st.id;
@@ -616,19 +618,19 @@ function WorkspaceShellInner({
                   type="button"
                   disabled={locked}
                   onClick={() => goToStep(st.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                     active
-                      ? "bg-indigo-50 text-indigo-800 font-bold ring-1 ring-indigo-200"
-                      : "text-slate-700 hover:bg-slate-100"
+                      ? "bg-[#cce5ff]/65 text-[#004b73] font-semibold"
+                      : "text-[#3f4850] hover:bg-[#f1f6fb]"
                   }`}
                 >
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                       active
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-[#006194] text-white"
                         : done
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-[#71f8e4]/75 text-[#005048]"
+                          : "bg-[#eaf1f8] text-[#5c6c7a]"
                     }`}
                   >
                     {done && !active ? <Check className="h-3 w-3" /> : st.short}
@@ -639,24 +641,21 @@ function WorkspaceShellInner({
             })}
           </div>
 
-          <div className="space-y-2 border-t border-slate-200 pt-3 text-[11px] text-slate-500">
-            <div className="rounded-lg bg-slate-50 p-2.5 leading-relaxed">
-              <strong className="text-slate-700">자동 복구 안내</strong>
-              <p className="mt-0.5">
-                작성 내용은 현재 브라우저에 자동 저장됩니다. 다른 기기로 옮기려면 상단 &lsquo;파일 백업&rsquo;을 이용하세요.
-              </p>
-            </div>
-            <div className="flex items-center justify-between px-1">
+          <div className="space-y-3 border-t border-[#e2ebf2] px-2 pt-4 text-[11px] text-[#637280]">
+            <p className="leading-relaxed">
+              작업 내용은 브라우저에 자동 저장됩니다. 안전한 보관을 위해 상단 &lsquo;파일 백업&rsquo;을 권장합니다.
+            </p>
+            <div className="flex items-center justify-between pt-0.5">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1 hover:text-indigo-600"
+                className="inline-flex items-center gap-1 font-medium text-[#3f4850] transition-colors hover:text-[#006194]"
               >
                 <Home className="h-3.5 w-3.5" />
                 메인으로
               </Link>
               <Link
                 href="/teacher#example-report"
-                className="inline-flex items-center gap-1 hover:text-indigo-600"
+                className="inline-flex items-center gap-1 font-medium text-[#006194] hover:underline"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 예시 보고서

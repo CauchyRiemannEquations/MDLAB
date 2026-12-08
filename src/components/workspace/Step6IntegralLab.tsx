@@ -231,11 +231,11 @@ export function Step6IntegralLab({
   const sliderStep = maxX - minX <= 10 ? 0.5 : 1;
 
   return (
-    <div className="grid min-h-[calc(100vh-56px)] grid-cols-1 lg:grid-cols-12">
-      {/* 중앙 정적분 그래프 영역 */}
-      <div className="flex flex-col border-b border-slate-200 bg-white p-4 lg:col-span-7 lg:border-r lg:border-b-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-          <div className="flex flex-wrap gap-1.5">
+    <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-5 p-4 lg:grid-cols-12 lg:p-6">
+      {/* 중앙 정적분 그래프 영역 (Stitch 스튜디오 카드) */}
+      <div className="flex flex-col rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-5 shadow-xs lg:col-span-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#eef4fa] p-1">
             {[
               { id: "basic", label: "기본 · 구간 정적분" },
               { id: "compare", label: "추가 · 두 기간 누적·평균 비교" },
@@ -245,10 +245,10 @@ export function Step6IntegralLab({
                 key={t.id}
                 type="button"
                 onClick={() => setSubTab(t.id as typeof subTab)}
-                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   subTab === t.id
-                    ? "border-teal-600 bg-teal-600 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "bg-[#006b5f] text-white shadow-xs"
+                    : "text-[#3f4850] hover:bg-white/80 hover:text-[#006b5f]"
                 }`}
               >
                 {t.label}
@@ -262,7 +262,7 @@ export function Step6IntegralLab({
         </div>
 
         {/* 정적분 수식 자동 구성 */}
-        <div className="mb-3 rounded-lg border border-teal-100 bg-teal-50/50 px-3.5 py-2 text-center">
+        <div className="mb-3.5 rounded-xl border border-[#4fdbc8]/55 bg-[#71f8e4]/18 px-4 py-2.5 text-center">
           <MathFormula latex={integralLatex} display />
         </div>
 
@@ -325,7 +325,7 @@ export function Step6IntegralLab({
       </div>
 
       {/* 우측 정적분 계산 및 해석 패널 */}
-      <div className="flex flex-col justify-between space-y-4 bg-slate-50/70 p-4 lg:col-span-5">
+      <div className="flex flex-col justify-between space-y-4 lg:col-span-5">
         {subTab === "basic" && (
           <div className="space-y-4">
             {/* 적분 구간 슬라이더 */}
@@ -796,7 +796,7 @@ export function Step6IntegralLab({
           </div>
         )}
 
-        <Button type="button" size="lg" className="w-full" onClick={handleProceed}>
+        <Button type="button" variant="gradient" size="lg" className="w-full" onClick={handleProceed}>
           다음: 탐구 결과 정리
           <ArrowRight className="h-4 w-4" />
         </Button>

@@ -723,8 +723,8 @@ export function Step2Collect({
         </div>
       )}
 
-      {/* 수집 방식 탭 (실제 데이터 4종 중심) */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      {/* 수집 방식 탭 (Stitch 세그먼트 필 레일) */}
+      <div className="inline-flex flex-wrap gap-1 rounded-2xl bg-[#eef4fa] p-1.5">
         {[
           {
             id: "worldbank",
@@ -754,10 +754,10 @@ export function Step2Collect({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as CollectorTabId)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all cursor-pointer ${
                 active
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#006194] text-white shadow-xs"
+                  : "text-[#3f4850] hover:bg-white/85 hover:text-[#006194]"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -769,7 +769,7 @@ export function Step2Collect({
 
       {/* 탭 1: World Bank 실제 통계 (한글·영문 자유 검색 + 인기 추천 지표) */}
       {activeTab === "worldbank" && (
-        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="space-y-5 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-6 shadow-xs">
           {/* 한글/영문 자유 검색창 */}
           <div className="space-y-2.5">
             <div>

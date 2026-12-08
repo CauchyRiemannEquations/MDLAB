@@ -196,12 +196,12 @@ export function Step4Modeling({
   });
 
   return (
-    <div className="grid min-h-[calc(100vh-56px)] grid-cols-1 lg:grid-cols-12">
-      {/* 중앙 그래프 영역 */}
-      <div className="flex flex-col border-b border-slate-200 bg-white p-4 lg:col-span-7 xl:col-span-8 lg:border-r lg:border-b-0">
+    <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-5 p-4 lg:grid-cols-12 lg:p-6">
+      {/* 중앙 그래프 영역 (Stitch 밝은 스튜디오 카드) */}
+      <div className="flex flex-col rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-5 shadow-xs lg:col-span-7 xl:col-span-8">
         {/* 차수 선택 탭 & 도구 바 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#eef4fa] p-1">
             {DEGREE_OPTIONS.map((opt) => {
               const selected =
                 !project.modeling.manualMode &&
@@ -220,19 +220,19 @@ export function Step4Modeling({
                       },
                     }))
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                     selected
-                      ? "border-indigo-600 bg-indigo-600 text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "bg-[#006194] text-white shadow-xs"
+                      : "text-[#3f4850] hover:bg-white/80 hover:text-[#006194]"
                   }`}
                 >
                   {opt.label}
                   {opt.tag && (
                     <span
-                      className={`rounded px-1 py-0.2 text-[10px] ${
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] ${
                         selected
-                          ? "bg-indigo-500 text-white"
-                          : "bg-teal-50 text-teal-700"
+                          ? "bg-white/20 text-white"
+                          : "bg-[#71f8e4]/45 text-[#005048]"
                       }`}
                     >
                       {opt.tag}
@@ -244,10 +244,10 @@ export function Step4Modeling({
             <button
               type="button"
               onClick={toggleManualMode}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                 project.modeling.manualMode
-                  ? "border-teal-600 bg-teal-600 text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-[#006b5f] text-white shadow-xs"
+                  : "text-[#3f4850] hover:bg-white/80 hover:text-[#006b5f]"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -409,7 +409,7 @@ export function Step4Modeling({
       </div>
 
       {/* 우측 수식·수동 조절·선택 이유 패널 */}
-      <div className="flex flex-col justify-between space-y-4 bg-slate-50/70 p-4 lg:col-span-5 xl:col-span-4">
+      <div className="flex flex-col justify-between space-y-4 lg:col-span-5 xl:col-span-4">
         <div className="space-y-4">
           {/* 근사 다항함수 수식 카드 */}
           <div className="rounded-xl border border-indigo-200 bg-white p-4 shadow-2xs">
@@ -672,6 +672,7 @@ export function Step4Modeling({
 
         <Button
           type="button"
+          variant="gradient"
           size="lg"
           className="w-full"
           disabled={!project.modeling.manualMode && (!regression || !regression.ok)}

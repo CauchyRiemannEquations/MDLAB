@@ -1,11 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f8fbfd;
+  --foreground: #131b2e;
   --surface: #ffffff;
-  --primary: #4f46e5;
-  --accent: #0d9488;
+  --surface-low: #f1f6fb;
+  --primary: #006194;
+  --primary-hover: #007bb9;
+  --primary-soft: #cce5ff;
+  --accent: #006b5f;
+  --accent-soft: #71f8e4;
+  --tertiary: #ac6200;
+  --tertiary-soft: #ffdcc0;
 }
 
 @theme inline {
@@ -13,11 +19,54 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-noto-sans-kr), "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Stitch Bright & Fresh Sky-Azure Primary Scale (replaces heavy purple-indigo globally) */
+  --color-indigo-50: #f0f8ff;
+  --color-indigo-100: #d9eeff;
+  --color-indigo-200: #b8dfff;
+  --color-indigo-300: #87c8fa;
+  --color-indigo-400: #3aa5eb;
+  --color-indigo-500: #007bb9;
+  --color-indigo-600: #006194;
+  --color-indigo-700: #004b73;
+  --color-indigo-800: #063d5c;
+  --color-indigo-900: #0b2f47;
+  --color-indigo-950: #001d31;
+
+  /* Stitch Fresh Mint-Teal Secondary Scale */
+  --color-teal-50: #eefcf9;
+  --color-teal-100: #c8faf0;
+  --color-teal-200: #8ff3e0;
+  --color-teal-300: #4fdbc8;
+  --color-teal-400: #22bca8;
+  --color-teal-500: #0d9488;
+  --color-teal-600: #007a6c;
+  --color-teal-700: #006b5f;
+  --color-teal-800: #005048;
+  --color-teal-900: #003b34;
+  --color-teal-950: #00201c;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Stitch Sunlit Coordinate Grid & Daylight Ambient Wash */
+.coordinate-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 97, 148, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 97, 148, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.ambient-daylight-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(204, 229, 255, 0.36) 0%,
+    rgba(113, 248, 228, 0.14) 24%,
+    rgba(248, 251, 253, 1) 58%
+  );
 }
 
 /* KaTeX 가독성 보정 */

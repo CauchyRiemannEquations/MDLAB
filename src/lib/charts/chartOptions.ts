@@ -17,17 +17,17 @@ import type {
 import { elapsedTimeBetween, getTimeUnitLabel } from "@/lib/data/timeAxis";
 
 const COLORS = {
-  indigo: "#4f46e5",
-  indigoSoft: "rgba(79, 70, 229, 0.16)",
-  teal: "#0d9488",
-  tealSoft: "rgba(13, 148, 136, 0.22)",
-  amber: "#d97706",
-  rose: "#e11d48",
-  roseSoft: "rgba(225, 29, 72, 0.18)",
-  slate: "#334155",
-  grid: "#e2e8f0",
-  axis: "#94a3b8",
-  extraSeries: ["#0d9488", "#d97706", "#7c3aed", "#e11d48"],
+  indigo: "#006194",
+  indigoSoft: "rgba(0, 123, 185, 0.16)",
+  teal: "#006b5f",
+  tealSoft: "rgba(79, 219, 200, 0.26)",
+  amber: "#ac6200",
+  rose: "#d94862",
+  roseSoft: "rgba(217, 72, 98, 0.16)",
+  slate: "#3f4850",
+  grid: "#e6eef5",
+  axis: "#8797a8",
+  extraSeries: ["#006b5f", "#ac6200", "#007bb9", "#d94862"],
 };
 
 function sampleCurve(
@@ -107,7 +107,7 @@ export function buildExploreChartOption(params: {
       {
         name: "선택 분석 구간",
         xAxis: xStart,
-        itemStyle: { color: "rgba(79, 70, 229, 0.08)" },
+        itemStyle: { color: "rgba(0, 123, 185, 0.08)" },
       },
       { xAxis: xEnd },
     ]);
@@ -234,7 +234,7 @@ export function buildExploreChartOption(params: {
           outOfBrush: { colorAlpha: 0.3 },
           brushStyle: {
             borderWidth: 1.5,
-            color: "rgba(79, 70, 229, 0.14)",
+            color: "rgba(0, 123, 185, 0.14)",
             borderColor: COLORS.indigo,
           },
         }
@@ -265,7 +265,7 @@ export function buildExploreChartOption(params: {
         height: 22,
         bottom: 10,
         borderColor: "#cbd5e1",
-        fillerColor: "rgba(79, 70, 229, 0.12)",
+        fillerColor: "rgba(0, 123, 185, 0.12)",
       },
     ],
     series: echartsSeries,

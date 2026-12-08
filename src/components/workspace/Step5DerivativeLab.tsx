@@ -308,11 +308,11 @@ export function Step5DerivativeLab({
   const sliderStep = maxX - minX <= 10 ? 0.5 : 1;
 
   return (
-    <div className="grid min-h-[calc(100vh-56px)] grid-cols-1 lg:grid-cols-12">
-      {/* 중앙 대형 인터랙티브 그래프 */}
-      <div className="flex flex-col border-b border-slate-200 bg-white p-4 lg:col-span-7 xl:col-span-7 lg:border-r lg:border-b-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-          <div className="flex flex-wrap gap-1.5">
+    <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-5 p-4 lg:grid-cols-12 lg:p-6">
+      {/* 중앙 대형 인터랙티브 그래프 (Stitch 스튜디오 카드) */}
+      <div className="flex flex-col rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-5 shadow-xs lg:col-span-7 xl:col-span-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#eef4fa] p-1">
             {[
               { id: "avg", label: "탐구 A · 평균변화율" },
               { id: "inst", label: "탐구 B · 순간변화율" },
@@ -323,10 +323,10 @@ export function Step5DerivativeLab({
                 key={t.id}
                 type="button"
                 onClick={() => setLabTab(t.id as typeof labTab)}
-                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   labTab === t.id
-                    ? "border-indigo-600 bg-indigo-600 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "bg-[#006194] text-white shadow-xs"
+                    : "text-[#3f4850] hover:bg-white/80 hover:text-[#006194]"
                 }`}
               >
                 {t.label}
@@ -340,11 +340,11 @@ export function Step5DerivativeLab({
         </div>
 
         {/* 기준 함수 수식 배너 */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-100 bg-indigo-50/60 px-3.5 py-2 text-xs">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#b8dfff]/70 bg-[#cce5ff]/25 px-4 py-2.5 text-xs">
           <div className="overflow-x-auto">
             <MathFormula latex={fLatex} />
           </div>
-          <span className="font-mono text-slate-600">
+          <span className="font-mono text-[#3f4850]">
             구간 [{minX.toFixed(1)}, {maxX.toFixed(1)}] ({unitLabel})
           </span>
         </div>
@@ -378,7 +378,7 @@ export function Step5DerivativeLab({
       </div>
 
       {/* 우측 탐구 활동 패널 */}
-      <div className="flex flex-col justify-between space-y-4 bg-slate-50/70 p-4 lg:col-span-5 xl:col-span-5">
+      <div className="flex flex-col justify-between space-y-4 lg:col-span-5 xl:col-span-5">
         {/* 탐구 A: 평균변화율 */}
         {labTab === "avg" && (
           <div className="space-y-4">
@@ -1084,7 +1084,7 @@ export function Step5DerivativeLab({
           </div>
         )}
 
-        <Button type="button" size="lg" className="w-full" onClick={handleProceed}>
+        <Button type="button" variant="gradient" size="lg" className="w-full" onClick={handleProceed}>
           다음: 정적분 탐구 실험실
           <ArrowRight className="h-4 w-4" />
         </Button>

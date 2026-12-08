@@ -9,7 +9,7 @@ export const Input = React.forwardRef<
     <input
       type={type}
       className={cn(
-        "flex h-9 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 shadow-2xs transition-colors placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60",
+        "flex h-9 w-full rounded-xl border border-[#cdd9e5] bg-white px-3 py-1.5 text-sm text-[#131b2e] shadow-2xs transition-colors placeholder:text-[#7f8c9a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cce5ff] focus-visible:border-[#006194] disabled:cursor-not-allowed disabled:bg-[#f2f6fa] disabled:opacity-60",
         className
       )}
       ref={ref}
@@ -26,7 +26,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        "flex min-h-[84px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs transition-colors placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60",
+        "flex min-h-[84px] w-full rounded-xl border border-[#cdd9e5] bg-white px-3.5 py-2.5 text-sm text-[#131b2e] shadow-2xs transition-colors placeholder:text-[#7f8c9a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cce5ff] focus-visible:border-[#006194] disabled:cursor-not-allowed disabled:bg-[#f2f6fa] disabled:opacity-60",
         className
       )}
       ref={ref}
@@ -46,12 +46,12 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const styles: Record<string, string> = {
-    default: "bg-slate-100 text-slate-700 border-slate-200",
-    indigo: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    teal: "bg-teal-50 text-teal-700 border-teal-200",
-    amber: "bg-amber-50 text-amber-800 border-amber-300",
-    emerald: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    rose: "bg-rose-50 text-rose-700 border-rose-200",
+    default: "bg-[#eef4f9] text-[#3f4850] border-[#d5e0ea]",
+    indigo: "bg-[#cce5ff]/60 text-[#004b73] border-[#93ccff]/60",
+    teal: "bg-[#71f8e4]/40 text-[#005048] border-[#4fdbc8]/60",
+    amber: "bg-[#ffdcc0]/55 text-[#6b3b00] border-[#ffb875]/60",
+    emerald: "bg-[#d1fae5]/70 text-[#065f46] border-[#6ee7b7]/60",
+    rose: "bg-[#ffdad6]/70 text-[#93000a] border-[#ffb4ab]/60",
   };
   return (
     <span
