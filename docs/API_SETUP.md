@@ -2,7 +2,7 @@
 
 MDLAB은 2026년 이후 **네이버 클라우드 플랫폼(NCP) NAVER API HUB** 규격의 인증 헤더와 엔드포인트를 사용합니다. (기존 네이버 개발자센터 `openapi.naver.com` 키는 호환되지 않습니다.)
 
-> **비용 및 승인 원칙:** API 키 발급이나 NCP 구독 없이도 MDLAB의 학습용 가상 데이터(7종)와 CSV/XLSX 업로드만으로 모든 미적분 탐구 수업을 진행할 수 있습니다. 실제 API 연동은 학교 예산과 한도를 확인한 뒤 진행하세요.
+> **비용 및 승인 원칙:** API 키 발급이나 NCP 구독 없이도 World Bank 무료 공식 통계 검색과 CSV/XLSX 업로드만으로 모든 수학적 모델링·미적분 탐구 기능을 이용할 수 있습니다. 실제 API 연동은 예산과 호출 한도를 확인한 뒤 진행하세요.
 
 ---
 
@@ -48,7 +48,7 @@ NAVER_API_HUB_KEY_ID=발급받은_Client_ID
 NAVER_API_HUB_KEY=발급받은_Client_Secret
 NAVER_API_HUB_BASE_URL=https://naverapihub.apigw.ntruss.com
 
-# 학급 수업용 호출 제한 및 일일 상한
+# 다수 동시 접속용 호출 제한 및 일일 상한
 NAVER_RATE_LIMIT_PER_MIN=15
 NAVER_DAILY_LIMIT=600
 NAVER_NEWS_RATE_LIMIT_PER_MIN=20
@@ -64,9 +64,9 @@ UPSTASH_REDIS_REST_TOKEN=
 
 ---
 
-## 4. 비용 통제 및 학급 운영 보안 수칙
+## 4. 비용 통제 및 운영 보안 수칙
 
 1. **NCP 콘솔 일일 한도 및 알림 설정**: NCP 콘솔의 **NAVER API HUB > Limits / Usage**와 **Billing > 예산 알림**에서 월별/일별 상한을 설정하여 예기치 않은 과금을 원천 차단하세요.
-2. **수업 외 기간 API 비활성화**: 수업이 끝난 뒤 Vercel 환경변수에서 `ENABLE_NAVER_API=false`로 변경하고 재배포하면 외부 API 호출을 즉시 차단할 수 있습니다.
-3. **서버리스 분산 호출 제한**: 30명 이상 다수 학급이 동시에 API를 사용할 경우 Upstash Redis(무료 티어) REST URL/Token을 환경변수에 넣으면 여러 Vercel 서버리스 인스턴스 간 일일 한도와 IP별 분당 한도가 정확히 공유됩니다.
+2. **미사용 기간 API 비활성화**: 외부 API가 필요 없는 기간에는 Vercel 환경변수에서 `ENABLE_NAVER_API=false`로 변경하고 재배포하면 외부 API 호출을 즉시 차단할 수 있습니다.
+3. **서버리스 분산 호출 제한**: 30명 이상 다수 사용자가 동시에 API를 사용할 경우 Upstash Redis(무료 티어) REST URL/Token을 환경변수에 넣으면 여러 Vercel 서버리스 인스턴스 간 일일 한도와 IP별 분당 한도가 정확히 공유됩니다.
 4. **약관 준수**: 검색어 트렌드 API에서 불러온 원시 데이터는 MDLAB UI에서 CSV 재배포 버튼을 자동으로 비활성화하며, 뉴스 검색은 원문 링크 중심으로 제공하고 기사 본문을 수집·저장하지 않습니다.

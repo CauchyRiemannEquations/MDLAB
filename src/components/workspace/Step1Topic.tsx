@@ -52,7 +52,7 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
         mainKeyword: keyword,
         title:
           prev.topic.title.trim() === ""
-            ? `${keyword} 관심도 변화의 미적분 탐구`
+            ? `${keyword} 데이터의 수학적 모델링 탐구`
             : prev.topic.title,
         researchQuestions:
           prev.topic.researchQuestions.length === 1 &&
@@ -103,7 +103,7 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
             Step 1 · 탐구 주제 선정
           </div>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            나의 진로·관심 분야에서 수학으로 탐구할 현상 정하기
+            수학적 모델링으로 탐구할 현상 정하기
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             시간에 따라 변화하는 현상을 고르면 다항함수로 근사하고 변화율(미분)과 누적량(정적분)을 직접 분석할 수 있습니다.
@@ -144,7 +144,7 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="career-field" className="block text-sm font-semibold text-slate-800">
-                진로·관심 분야
+                탐구 분야
               </label>
               <select
                 id="career-field"
@@ -227,12 +227,12 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
 
           <div>
             <label htmlFor="topic-motivation" className="block text-sm font-semibold text-slate-800">
-              탐구 동기 및 진로 연계성 (직접 작성)
+              탐구 동기 및 배경 (직접 작성)
             </label>
             <Textarea
               id="topic-motivation"
               className="mt-1.5 min-h-[110px]"
-              placeholder="이 주제를 선택한 이유와 희망 진로·관심 분야와의 연관성을 구체적으로 작성해 보세요."
+              placeholder="이 현상을 수학적 모델링으로 탐구하려는 이유와 배경을 구체적으로 작성해 보세요."
               value={project.topic.motivation}
               onChange={(e) =>
                 onUpdate((prev) => ({
@@ -246,7 +246,7 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-sm font-semibold text-slate-800">
-                탐구 질문 (미적분으로 확인하고 싶은 점)
+                탐구 질문 (미분·적분으로 확인하고 싶은 점)
               </label>
               <Button type="button" variant="ghost" size="sm" onClick={addQuestionField}>
                 <Plus className="h-3.5 w-3.5" />
@@ -278,12 +278,12 @@ export function Step1Topic({ project, onUpdate, onNext }: Step1TopicProps) {
           </div>
         </div>
 
-        {/* 진로별 추천 주제 패널 */}
+        {/* 분야별 추천 주제 패널 */}
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-teal-600" />
             <h2 className="text-sm font-bold text-slate-900">
-              진로별 추천 탐구 키워드 (클릭하여 적용)
+              분야별 탐구 키워드 예시 (클릭하여 적용)
             </h2>
           </div>
           <p className="text-xs text-slate-500">

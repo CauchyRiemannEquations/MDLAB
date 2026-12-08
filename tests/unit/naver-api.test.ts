@@ -187,7 +187,7 @@ describe("NAVER API HUB (2026+ 규격) 서버 클라이언트, 보안, XSS, 동�
     expect(sanitizeExternalUrl("https://ncloud.com/docs")).toBe("https://ncloud.com/docs");
   });
 
-  it("35명 학생이 동시에 사용하는 학급 환경에서 호출 제한 및 단기 캐시가 안정적으로 동작한다", async () => {
+  it("35명 이상이 동시에 사용하는 환경에서 호출 제한 및 단기 캐시가 안정적으로 동작한다", async () => {
     // 35명의 서로 다른 학생 IP 시뮬레이션
     const checks = await Promise.all(
       Array.from({ length: 35 }, (_, i) =>

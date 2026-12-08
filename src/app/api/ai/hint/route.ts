@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   if (!rl.allowed) {
     const msg =
       rl.reason === "DAILY_QUOTA_EXCEEDED"
-        ? "오늘의 학급 전체 AI 힌트 한도에 도달했습니다. 위의 기본 해석 귀띔을 참고해 주세요."
+        ? "오늘의 전체 AI 힌트 호출 한도에 도달했습니다. 위의 기본 해석 귀띔을 참고해 주세요."
         : "잠시 후(1분 이내) 다시 눌러 주세요.";
     return NextResponse.json(
       { ok: false, code: "RATE_LIMITED", message: msg },

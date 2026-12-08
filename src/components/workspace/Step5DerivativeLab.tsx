@@ -1065,7 +1065,7 @@ export function Step5DerivativeLab({
               </label>
               <Textarea
                 className="min-h-[92px] text-xs"
-                placeholder="왜 '관심도가 가장 큰 시점'과 '가장 빠르게 증가하는 시점'이 서로 다르게 나타나는지, 그리고 실제 진로·사회 현상에서는 어떤 의미가 있는지 작성해 보세요."
+                placeholder="왜 '값이 가장 큰 시점'과 '가장 빠르게 증가하는 시점'이 서로 다르게 나타나는지, 그리고 실제 현상에서는 어떤 의미가 있는지 작성해 보세요."
                 value={project.derivativeLab.maxChangeRate.distinctionNote}
                 onChange={(e) =>
                   onUpdate((prev) => ({

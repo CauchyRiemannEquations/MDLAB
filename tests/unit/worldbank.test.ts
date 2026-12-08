@@ -94,7 +94,7 @@ describe("World Bank Open Data API v2 — 자유 한글/영문 검색, 자동 �
     expect(res.results[0].unitHint).toBe("명/천 명");
   });
 
-  it("임의 지표명과 값 크기에 따라 고등학생에게 알맞은 단위와 스케일을 자동 추론한다", () => {
+  it("임의 지표명과 값 크기에 따라 적절한 단위와 스케일을 자동 추론한다", () => {
     expect(inferUnitAndScaleFromName("Hospital beds (per 1,000 people)", 12.8)).toMatchObject({
       unit: "명/천 명",
       scale: 1,

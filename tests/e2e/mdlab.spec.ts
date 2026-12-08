@@ -11,11 +11,11 @@ test.beforeAll(() => {
 test("미니멀 메인 화면 진입 및 API 상태 확인", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "실제 데이터로 탐구하는 미적분Ⅰ" })
+    page.getByRole("heading", { name: "실제 데이터로 탐구하는 수학적 모델링" })
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /새로운 탐구 시작/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "먼저 예시로 둘러보기" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "교사 가이드" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "활용 가이드" })).toBeVisible();
 
   await page.screenshot({
     path: path.join(SCREENSHOT_DIR, "01-home-desktop.png"),
@@ -234,7 +234,7 @@ test("표준 포물선 모델 f(x)=-3(x-3)^2+30 전체 8단계 탐구, 자동 �
   await page.emulateMedia({ media: "screen" });
 });
 
-test("CSV·구글 트렌드 붙여넣기 업로드 및 교사 가이드 분리 확인", async ({
+test("CSV·구글 트렌드 붙여넣기 업로드 및 활용 가이드 분리 확인", async ({
   page,
 }) => {
   await page.goto("/workspace?mode=new&source=upload");
@@ -256,13 +256,17 @@ test("CSV·구글 트렌드 붙여넣기 업로드 및 교사 가이드 분리 �
   await page.getByRole("button", { name: "선택한 열로 데이터 적용하기" }).click();
   await expect(page.getByText(/데이터 적용 완료!/)).toBeVisible();
 
-  // 교사 지원 페이지 확인
+  // 활용 가이드 페이지 확인
   await page.goto("/teacher");
-  await expect(page.getByText("교사 지원 자료실")).toBeVisible();
-  await expect(page.getByText("5. 미적분Ⅰ 탐구보고서 평가 루브릭 (예시)")).toBeVisible();
-  await expect(page.getByText("교사용 해설 펼치기")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "수학적 모델링 · 데이터 탐구 활용 가이드" })
+  ).toBeVisible();
+  await expect(
+    page.getByText("5. 수학적 모델링 탐구보고서 점검 기준 (루브릭 예시)")
+  ).toBeVisible();
+  await expect(page.getByText("검산 해설 펼치기")).toBeVisible();
   await expect(page.getByText("A. 표준 실습 데이터")).toBeHidden();
-  await page.getByRole("button", { name: "교사용 해설 펼치기" }).click();
+  await page.getByRole("button", { name: "검산 해설 펼치기" }).click();
   await expect(page.getByText("A. 표준 실습 데이터")).toBeVisible();
   await page.screenshot({
     path: path.join(SCREENSHOT_DIR, "06-teacher-guide.png"),

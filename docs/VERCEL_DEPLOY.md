@@ -1,6 +1,6 @@
 # MDLAB Vercel 배포 가이드
 
-MDLAB은 별도의 데이터베이스 서버 없이 Next.js App Router만으로 동작하므로 Vercel Hobby(무료) 플랜에서도 학급 수업용으로 가볍게 배포할 수 있습니다.
+MDLAB은 별도의 데이터베이스 서버 없이 Next.js App Router만으로 동작하므로 Vercel Hobby(무료) 플랜에서도 가볍게 배포해 운영할 수 있습니다.
 
 ---
 
@@ -16,14 +16,17 @@ MDLAB은 별도의 데이터베이스 서버 없이 Next.js App Router만으로 
 1. [Vercel Dashboard](https://vercel.com/new)에서 저장소를 Import합니다.
 2. **Framework Preset**이 `Next.js`로 자동 인식되는지 확인합니다.
 3. **Environment Variables** 섹션에 환경변수를 등록합니다.
-   - **API 없이 안전하게 수업할 경우(추천 시작점)**:
+   - **API 키 없이 바로 운영할 경우(추천 시작점)**:
      - `ENABLE_NAVER_API` = `false`
    - **실제 NAVER API HUB를 연동할 경우**:
      - `ENABLE_NAVER_API` = `true`
      - `NAVER_API_HUB_KEY_ID` = `(발급받은 Client ID)`
      - `NAVER_API_HUB_KEY` = `(발급받은 Client Secret)`
-     - `NAVER_DAILY_LIMIT` = `600` (학교 규모에 맞게 조정)
+     - `NAVER_DAILY_LIMIT` = `600` (사용 규모에 맞게 조정)
      - (선택) `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
+   - **선택적 Gemini AI 맥락 귀띔을 켤 경우**:
+     - `GEMINI_API_KEY` = `(Google AI Studio 키)`
+     - `ENABLE_GEMINI_HINT` = `true`
 4. **Deploy** 버튼을 클릭합니다.
 
 ---
@@ -33,4 +36,4 @@ MDLAB은 별도의 데이터베이스 서버 없이 Next.js App Router만으로 
 - `https://<배포도메인>/` 메인 화면 정상 접속 확인
 - `https://<배포도메인>/api/naver/status` 응답에서 `enabled` 값이 의도한 대로(`false` 또는 `true`) 표시되는지 확인 (비밀 키는 절대 응답에 포함되지 않음)
 - `https://<배포도메인>/workspace?sample=sample-calculus-benchmark` 에서 그래프, 다항회귀, 도함수 검산(`-6x + 18`), 정적분 검산(`126`), A4 인쇄 미리보기 정상 동작 확인
-- 학교 Wi-Fi / 크롬북 / 태블릿 / 스마트폰에서 접속 및 인쇄(PDF 저장) 테스트
+- PC / 크롬북 / 태블릿 / 스마트폰에서 접속 및 인쇄(PDF 저장) 테스트

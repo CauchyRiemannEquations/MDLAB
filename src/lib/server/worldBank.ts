@@ -99,7 +99,7 @@ let wdiCatalogCache: { items: RawWdiIndicator[]; expiresAt: number } | null =
 const WDI_CATALOG_TTL_MS = 24 * 60 * 60 * 1000; // 24시간 캐시
 
 /**
- * 영문 지표명에서 고등학생이 이해하기 쉬운 단위와 음수 가능 여부를 추론합니다.
+ * 영문 지표명에서 직관적인 단위와 음수 가능 여부를 추론합니다.
  */
 export function inferUnitAndScaleFromName(
   nameEn: string,

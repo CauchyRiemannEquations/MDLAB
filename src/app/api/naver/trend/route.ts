@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   if (!rl.allowed) {
     const msg =
       rl.reason === "DAILY_QUOTA_EXCEEDED"
-        ? "오늘의 학교 전체 검색어 트렌드 API 호출 한도에 도달했습니다. 학습용 가상 데이터 또는 CSV/XLSX 업로드를 이용해 주세요."
+        ? "오늘의 검색어 트렌드 API 일일 호출 한도에 도달했습니다. World Bank 통계 또는 CSV/XLSX 업로드를 이용해 주세요."
         : "짧은 시간에 너무 많은 요청을 보냈습니다. 1분 후 다시 시도해 주세요.";
     return NextResponse.json(
       { ok: false, code: "RATE_LIMITED", message: msg },

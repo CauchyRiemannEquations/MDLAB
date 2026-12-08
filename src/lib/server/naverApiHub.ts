@@ -44,7 +44,7 @@ export function getNaverApiConfigStatus(): NaverApiConfigStatus {
       configured: hasKeys,
       mode: "disabled",
       message:
-        "현재 서버 설정(ENABLE_NAVER_API)에서 외부 네이버 API 호출이 비활성화되어 있습니다. 학습용 가상 데이터 또는 CSV/XLSX 파일 업로드로 모든 미적분 탐구 기능을 이용할 수 있습니다.",
+        "현재 서버 설정(ENABLE_NAVER_API)에서 외부 네이버 API 호출이 비활성화되어 있습니다. World Bank 공식 통계 또는 CSV/XLSX 파일 업로드로 모든 모델링·미적분 탐구 기능을 이용할 수 있습니다.",
     };
   }
 
@@ -54,7 +54,7 @@ export function getNaverApiConfigStatus(): NaverApiConfigStatus {
       configured: false,
       mode: "missing_keys",
       message:
-        "NAVER API HUB 인증 키(NAVER_API_HUB_KEY_ID, NAVER_API_HUB_KEY)가 설정되지 않았습니다. 학습용 가상 데이터나 CSV/XLSX 업로드 기능을 이용해 주세요.",
+        "NAVER API HUB 인증 키(NAVER_API_HUB_KEY_ID, NAVER_API_HUB_KEY)가 설정되지 않았습니다. World Bank 통계나 CSV/XLSX 업로드 기능을 이용해 주세요.",
     };
   }
 

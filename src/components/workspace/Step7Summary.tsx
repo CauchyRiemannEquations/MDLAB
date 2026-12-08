@@ -296,7 +296,7 @@ export function Step7Summary({
             <Textarea
               id="conclusion"
               className="min-h-[115px] text-xs"
-              placeholder="미적분Ⅰ에서 배운 도함수·극값·정적분 개념을 실제 데이터에 적용하며 새롭게 깨달은 점과 진로 분야에의 활용 가능성을 정리해 보세요."
+              placeholder="실제 데이터를 다항함수로 모델링하고 도함수·극값·정적분으로 분석하며 새롭게 발견한 점과 결론을 정리해 보세요."
               value={project.summary.conclusion}
               onChange={(e) =>
                 onUpdate((prev) => ({

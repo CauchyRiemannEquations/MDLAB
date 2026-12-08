@@ -36,7 +36,7 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
   const title =
     project.report.reportTitle ||
     project.topic.title ||
-    "미적분Ⅰ 데이터 탐구보고서";
+    "수학적 모델링 탐구보고서";
   const unitLabel = getTimeUnitLabel(project.visualization.timeUnit);
   const fPlain = formatPolynomialPlain(activeCoeffs, {
     fnName: "f",
@@ -54,16 +54,16 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
   const lines: string[] = [
     `# ${title}`,
     "",
-    `- **진로·관심 분야**: ${project.topic.careerField || "미지정"}`,
+    `- **탐구 분야**: ${project.topic.careerField || "미지정"}`,
     `- **핵심 키워드**: ${project.topic.mainKeyword || "-"}`,
-    ...(project.report.classLabel ? [`- **학급/모둠**: ${project.report.classLabel}`] : []),
+    ...(project.report.classLabel ? [`- **소속/모둠**: ${project.report.classLabel}`] : []),
     ...(project.report.authorLabel ? [`- **작성자**: ${project.report.authorLabel}`] : []),
     `- **작성일**: ${new Date().toISOString().slice(0, 10)}`,
     ...(project.dataset.source?.isSample
       ? ["- **데이터 구분**: ⚠️ 학습용 가상 데이터"]
       : []),
     "",
-    "## 1. 탐구 동기 및 진로 연계성",
+    "## 1. 탐구 동기 및 배경",
     project.topic.motivation || "(작성 내용 없음)",
     "",
     "## 2. 탐구 질문",
@@ -107,9 +107,9 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
     project.modeling.selectionReason || "(작성 내용 없음)",
     "",
     "## 6. 미분을 활용한 분석과 계산 과정",
-    `- **평균변화율 구간**: x₁ = ${project.derivativeLab.avgRate.x1.toFixed(1)}, x₂ = ${project.derivativeLab.avgRate.x2.toFixed(1)} → 학생 계산값: ${project.derivativeLab.avgRate.studentAnswer || "(미입력)"}`,
+    `- **평균변화율 구간**: x₁ = ${project.derivativeLab.avgRate.x1.toFixed(1)}, x₂ = ${project.derivativeLab.avgRate.x2.toFixed(1)} → 직접 계산값: ${project.derivativeLab.avgRate.studentAnswer || "(미입력)"}`,
     `  - 해석: ${project.derivativeLab.avgRate.interpretation || "(작성 내용 없음)"}`,
-    `- **순간변화율 시점**: x₀ = ${project.derivativeLab.instRate.x0.toFixed(1)} → 학생 계산값: ${project.derivativeLab.instRate.studentAnswer || "(미입력)"}`,
+    `- **순간변화율 시점**: x₀ = ${project.derivativeLab.instRate.x0.toFixed(1)} → 직접 계산값: ${project.derivativeLab.instRate.studentAnswer || "(미입력)"}`,
     `  - 단위 및 의미: ${project.derivativeLab.instRate.unitAndMeaning || "(작성 내용 없음)"}`,
     `- **직접 구한 도함수**: f'(x) = ${project.derivativeLab.derivativeExpr.studentInput || "(미입력)"}`,
     `  - 증가·감소 구간: ${project.derivativeLab.derivativeExpr.monotonicityNote || "(작성 내용 없음)"}`,
@@ -119,7 +119,7 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
     "",
     "## 7. 정적분을 활용한 분석과 계산 과정",
     `- **적분 구간**: [${project.integralLab.a.toFixed(1)}, ${project.integralLab.b.toFixed(1)}] (${unitLabel})`,
-    `- **학생 계산 정적분값**: ${project.integralLab.studentIntegralAnswer || "(미입력)"}`,
+    `- **직접 계산 정적분값**: ${project.integralLab.studentIntegralAnswer || "(미입력)"}`,
     `- **계산 과정**: ${project.integralLab.calculationProcess || "(작성 내용 없음)"}`,
     `- **결과·단위 해석**: ${project.integralLab.interpretation || "(작성 내용 없음)"}`,
     ...(project.integralLab.comparePeriod.comparisonNote
@@ -154,7 +154,7 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
     project.summary.conclusion || "(작성 내용 없음)",
     "",
     "---",
-    "_본 보고서는 고등학교 미적분Ⅰ 데이터 탐구 플랫폼 MDLAB을 활용하여 학생이 직접 계산하고 작성했습니다._",
+    "_본 보고서는 데이터 기반 수학적 모델링 플랫폼 MDLAB을 활용하여 직접 계산하고 작성했습니다._",
   ];
 
   return lines.join("\n");

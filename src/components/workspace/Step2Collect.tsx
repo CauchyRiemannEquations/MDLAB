@@ -385,7 +385,7 @@ export function Step2Collect({
         },
         recommendedTimeUnit: "year",
         recommendedDegree: 3,
-        autoTitle: `${countryNames} ${data.indicatorLabel} 변화의 미적분 탐구`,
+        autoTitle: `${countryNames} ${data.indicatorLabel} 변화의 수학적 모델링 탐구`,
         autoCareer: selectedWbSpec?.category,
         autoKeyword: data.indicatorLabel,
         autoQuestion: selectedWbSpec?.sampleQuestion,

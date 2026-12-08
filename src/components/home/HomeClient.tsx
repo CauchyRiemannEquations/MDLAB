@@ -88,7 +88,7 @@ export function HomeClient() {
             href="/teacher"
             className="text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
           >
-            교사 가이드
+            활용 가이드
           </Link>
         </div>
       </header>
@@ -96,10 +96,10 @@ export function HomeClient() {
       {/* 여백 중심 중앙 본문 */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-5 py-16 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-          실제 데이터로 탐구하는 미적분Ⅰ
+          실제 데이터로 탐구하는 수학적 모델링
         </h1>
         <p className="mt-4 max-w-lg break-keep text-sm leading-relaxed text-slate-500 sm:text-base">
-          데이터 수집부터 다항함수 모델링, 미분·정적분 계산, A4 보고서 작성까지
+          시계열 데이터 수집부터 다항함수 근사, 미분·정적분 계산, 보고서 작성까지
           단계별로 직접 탐구합니다.
         </p>
 

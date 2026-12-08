@@ -37,7 +37,7 @@ export function TeacherGuideClient() {
             <span className="text-slate-300">|</span>
             <span className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
               <GraduationCap className="h-4 w-4 text-indigo-600" />
-              교사 지원 자료실
+              활용 가이드
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -62,107 +62,106 @@ export function TeacherGuideClient() {
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
         {/* 개요 */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
-          <Badge variant="indigo">교사용 수업 운영 가이드</Badge>
-          <h1 className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">
-            고등학교 2학년 미적분Ⅰ 기말고사 이후 진로 연계 데이터 탐구
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+            수학적 모델링 · 데이터 탐구 활용 가이드
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            MDLAB은 학생 로그인이나 별도의 LMS 설정 없이 접속 주소만 공유하면 즉시 수업에 투입할 수 있도록 설계되었습니다. 학생 이름·학번·성적 등 개인정보는 서버에 일절 저장되지 않으며, AI 보고서 자동 생성 기능 대신 학생이 미분·적분을 직접 계산하고 해석하도록 돕습니다.
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+            MDLAB은 회원가입이나 별도 설정 없이 접속 주소만으로 바로 사용할 수 있는 데이터 기반 수학적 모델링 실험실입니다. 개인정보는 서버에 저장되지 않으며, AI 자동 작성 대신 실제 데이터를 함수로 근사하고 미분·적분을 직접 계산하고 해석하도록 돕습니다.
           </p>
-          <div className="no-print mt-4 flex flex-wrap gap-2 text-xs">
+          <nav
+            aria-label="가이드 목차"
+            className="no-print mt-5 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500"
+          >
             {[
-              { href: "#lesson-plan", label: "2·3차시 수업안" },
-              { href: "#student-guide", label: "학생 활동 안내" },
-              { href: "#differentiation", label: "기초·기본·심화" },
-              { href: "#no-api", label: "API 없이 수업하기" },
-              { href: "#rubric", label: "평가 루브릭" },
-              { href: "#example-report", label: "완성 예시 보고서" },
-              { href: "#teacher-answers", label: "교사용 정답·해설 (분리)" },
+              { href: "#workflow-plan", label: "탐구 진행 예시" },
+              { href: "#activity-guide", label: "유의사항·보고서 구성" },
+              { href: "#differentiation", label: "수준별 탐구" },
+              { href: "#no-api", label: "무키 데이터 활용" },
+              { href: "#rubric", label: "점검 기준(루브릭)" },
+              { href: "#example-report", label: "예시 보고서" },
+              { href: "#answer-key", label: "검산 해설 (분리)" },
             ].map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                className="transition-colors hover:text-indigo-600 hover:underline underline-offset-4"
               >
                 {item.label}
               </a>
             ))}
-          </div>
+          </nav>
         </section>
 
-        {/* 1. 2차시 / 3차시 수업 운영 가이드 */}
-        <section id="lesson-plan" className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+        {/* 1. 탐구 진행 구성 예시 */}
+        <section id="workflow-plan" className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <Clock className="h-5 w-5 text-indigo-600" />
-            1. 2차시 및 3차시 수업 운영 가이드 (50분 수업 기준)
+            1. 탐구 진행 구성 예시 (수업 · 동아리 · 개인 프로젝트 공통)
           </h2>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-indigo-900">2차시 집중 운영안</h3>
-                <Badge variant="indigo">100분</Badge>
+                <h3 className="text-sm font-bold text-indigo-900">기본 집중 구성</h3>
+                <Badge variant="indigo">약 2시간</Badge>
               </div>
               <ul className="space-y-2 text-xs leading-relaxed text-slate-700">
                 <li>
-                  <strong>1차시 (0~15분):</strong> 교사 시연 — &lsquo;표준 포물선 실습 데이터&rsquo;로 다항함수 근사·도함수 입력·정적분 검산 시범
+                  <strong>도입 (15분):</strong> &lsquo;표준 포물선 실습 데이터&rsquo;로 다항함수 근사·도함수 입력·정적분 검산 흐름 익히기
                 </li>
                 <li>
-                  <strong>1차시 (15~35분):</strong> 1~3단계 — 진로 주제 선정, 데이터 수집(가상 데이터·CSV·API), 분석 구간 드래그 선택
+                  <strong>데이터·모델링 (35분):</strong> 1~4단계 — 탐구 주제 설정, 실제 데이터 수집(World Bank·CSV·API), 분석 구간 선택 및 1~3차 다항함수 비교
                 </li>
                 <li>
-                  <strong>1차시 (35~50분):</strong> 4단계 — 일차·이차·삼차 모델 비교 및 선택 이유 작성 (자동 저장 확인)
+                  <strong>미분·적분 분석 (40분):</strong> 5~6단계 — 평균·순간변화율, 도함수 직접 계산, 정적분 계산 및 단위·의미 해석
                 </li>
                 <li>
-                  <strong>2차시 (0~30분):</strong> 5~6단계 — 평균·순간변화율, 도함수 직접 계산, 정적분 계산 및 단위 해석
-                </li>
-                <li>
-                  <strong>2차시 (30~50분):</strong> 7~8단계 — 모델 한계 성찰, A4 PDF 저장 또는 인쇄 제출
+                  <strong>성찰·정리 (30분):</strong> 7~8단계 — 모델 한계 검토 및 A4 PDF 보고서 저장
                 </li>
               </ul>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-teal-900">3차시 심화 탐구안 (권장)</h3>
-                <Badge variant="teal">150분</Badge>
+                <h3 className="text-sm font-bold text-teal-900">심화 프로젝트 구성</h3>
+                <Badge variant="teal">3단계 확장</Badge>
               </div>
               <ul className="space-y-2 text-xs leading-relaxed text-slate-700">
                 <li>
-                  <strong>1차시:</strong> 탐구 주제 설계 + 실제 데이터 수집(빅카인즈·기상청·네이버 트렌드) + 3~4단계 구간 선택·다항회귀 비교
+                  <strong>1단계 (설계·수집):</strong> 탐구 질문 수립 + 실제 시계열 데이터 수집(World Bank 통계·구글 트렌드·공공데이터·네이버 트렌드) + 3~4단계 구간 선택·모델 비교
                 </li>
                 <li>
-                  <strong>2차시:</strong> 5~6단계 미분·정적분 실험실 집중 수행 — 종이 풀이 병행, 탐구 D(최댓값 vs 증가 속도 최댓값) 및 두 기간/두 곡선 비교
+                  <strong>2단계 (심화 분석):</strong> 5~6단계 미분·정적분 실험실 수행 — 종이 풀이 병행, 최댓값 vs 증가 속도 최댓값 비교 및 두 기간/두 곡선 비교
                 </li>
                 <li>
-                  <strong>3차시:</strong> 관련 뉴스·사회적 배경 조사(상관 vs 인과 토론) + 7~8단계 보고서 완성 + 모둠별 2분 발표 및 동료 피드백
+                  <strong>3단계 (검증·발표):</strong> 관련 배경 자료 조사(상관관계 vs 인과관계 구분) + 7~8단계 보고서 완성 및 결과 공유
                 </li>
               </ul>
             </div>
           </div>
         </section>
 
-        {/* 2. 학생용 활동 안내 & 보고서 양식 */}
-        <section id="student-guide" className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+        {/* 2. 탐구 시 유의사항 & 보고서 구성 */}
+        <section id="activity-guide" className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <BookOpen className="h-5 w-5 text-indigo-600" />
-            2. 학생용 활동 안내 및 탐구보고서 양식
+            2. 탐구 시 핵심 유의사항 및 보고서 구성
           </h2>
           <div className="grid gap-4 md:grid-cols-2 text-xs leading-relaxed text-slate-700">
             <div className="rounded-xl border border-slate-200 p-4 space-y-2">
-              <h3 className="text-sm font-bold text-slate-900">학생 배포용 핵심 유의사항</h3>
+              <h3 className="text-sm font-bold text-slate-900">핵심 유의사항</h3>
               <ol className="list-decimal space-y-1.5 pl-4">
-                <li>별도 로그인 없이 시작하되, 교실 공용 PC를 사용할 경우 수업 종료 전 반드시 <strong>&lsquo;파일 백업(.mdlab.json)&rsquo;</strong>을 USB·클라우드에 보관하세요.</li>
+                <li>별도 로그인 없이 시작하되, 공용 PC를 사용할 경우 작업 종료 전 반드시 <strong>&lsquo;파일 백업(.mdlab.json)&rsquo;</strong>을 개인 저장소나 클라우드에 보관하세요.</li>
                 <li>검색어 트렌드의 0~100 숫자는 실제 검색 횟수가 아닌 <strong>상대적 관심도</strong>입니다. 정적분값도 &lsquo;총 검색 횟수&rsquo;가 아니라 &lsquo;누적 관심도 지표&rsquo;로 서술하세요.</li>
                 <li>도함수와 정적분 계산은 연습장에 먼저 풀이 과정을 적은 뒤 MDLAB에 입력해 검산하고, 풀이 과정을 보고서 작성란에 옮겨 적으세요.</li>
                 <li>차수가 높다고 항상 좋은 함수는 아닙니다. 그래프 끝부분의 과도한 출렁임과 음수 예측 여부를 꼭 확인하세요.</li>
               </ol>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 space-y-2">
-              <h3 className="text-sm font-bold text-slate-900">탐구보고서 필수 11개 구성 항목</h3>
+              <h3 className="text-sm font-bold text-slate-900">탐구보고서 구성 항목</h3>
               <ol className="grid grid-cols-1 gap-1 list-decimal pl-4 sm:grid-cols-2">
                 <li>탐구 제목</li>
-                <li>탐구 동기 및 진로 연계성</li>
+                <li>탐구 동기 및 배경</li>
                 <li>탐구 질문</li>
                 <li>데이터 출처와 수집 조건</li>
                 <li>수집 데이터 그래프</li>
@@ -195,63 +194,63 @@ export function TeacherGuideClient() {
               <Badge variant="indigo">기본 수준 (권장)</Badge>
               <h3 className="pt-1 text-sm font-bold text-slate-900">삼차함수 + 미분·적분 전 과정</h3>
               <p className="text-slate-600">
-                진로 분야 데이터(독감·AI·수능·스포츠 등)를 2차·3차 함수로 비교한 뒤, 도함수 부호 변화로 증가·감소 구간을 나누고, <strong>관심도 최댓값 시점과 증가 속도 최댓값 시점의 차이</strong>, 전후 두 기간의 정적분을 비교합니다.
+                관심 주제의 실제 데이터(World Bank 통계, 검색어 트렌드, 공공데이터 등)를 2차·3차 함수로 비교한 뒤, 도함수 부호 변화로 증가·감소 구간을 나누고, <strong>값이 최대인 시점과 증가 속도가 최대인 시점의 차이</strong> 및 전후 두 기간의 정적분을 비교합니다.
               </p>
             </div>
             <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-1.5">
               <Badge variant="teal">심화 수준</Badge>
               <h3 className="pt-1 text-sm font-bold text-slate-900">사차함수 · 수동 모델링 · 두 곡선 넓이</h3>
               <p className="text-slate-600">
-                4차 다항함수와 3차 함수의 과적합 여부를 비교하거나 수동 모델링으로 계수 민감도를 탐구합니다. &lsquo;전기차 vs 하이브리드&rsquo; 등 2개 계열 데이터를 이용해 교점을 찾고 구간을 나누어 <strong>두 함수 사이의 넓이</strong>를 분석합니다.
+                4차 다항함수와 3차 함수의 과적합 여부를 비교하거나 수동 모델링으로 계수 민감도를 탐구합니다. 두 국가 통계 또는 2개 비교 계열 데이터를 이용해 교점을 찾고 구간을 나누어 <strong>두 함수 사이의 넓이</strong>를 분석합니다.
               </p>
             </div>
           </div>
         </section>
 
-        {/* 4. API 없이 수업하는 방법 */}
+        {/* 4. 별도 API 키 없이 데이터 탐구하기 */}
         <section id="no-api" className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <FileSpreadsheet className="h-5 w-5 text-amber-600" />
-            4. 외부 API 키 없이 안전하게 수업하는 방법
+            4. 별도 API 키 없이 실제 데이터 탐구하는 방법
           </h2>
           <p className="text-xs leading-relaxed text-slate-700">
-            학교 방화벽, API 과금 우려, 또는 30명 이상 동시 접속 시 호출 한도 부담을 없애려면 서버 환경변수에{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">ENABLE_NAVER_API=false</code>로 배포하세요. 외부 호출이 완전히 차단되어도 아래 3가지 방법으로 실제 수업 전 과정을 100% 진행할 수 있습니다.
+            별도의 유료 API 키를 발급받지 않거나 서버 환경변수를{" "}
+            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">ENABLE_NAVER_API=false</code>로 유지해도 아래 방법으로 실제 데이터 모델링 전 과정을 무료로 진행할 수 있습니다.
           </p>
           <ul className="list-disc space-y-1.5 pl-5 text-xs text-slate-700">
             <li>
-              <strong>기본 내장 학습용 가상 데이터 7종:</strong> 의학·AI·환경·체육·교육·공학·검산 실습 주제를 원클릭으로 불러와 즉시 미적분 탐구 진행
+              <strong>World Bank 공식 통계 무료 실시간 검색:</strong> API 키 없이 한글·영어로 약 1,460종의 세계은행 공식 지표(인구·경제·보건·환경·과학기술 등)를 검색하고 최대 2개 국가 데이터를 즉시 불러와 비교 분석
             </li>
             <li>
-              <strong>공공데이터 CSV / XLSX 업로드:</strong> 기상청 기상자료개방포털(일별 기온·강수량), 빅카인즈(기간별 뉴스 건수 통계 CSV/XLSX), KOSIS·공공데이터포털 자료를 학생이 내려받아 직접 업로드
+              <strong>구글 트렌드 · 공공데이터 CSV / XLSX 업로드:</strong> Google Trends(`multiTimeline.csv`), 기상청 기상자료개방포털, KOSIS, 공공데이터포털에서 내려받은 파일을 그대로 업로드
             </li>
             <li>
-              <strong>엑셀 / 구글 스프레드시트 붙여넣기:</strong> 교사가 학급용 구글 시트에 날짜·수치 데이터를 미리 준비해 두고, 학생이 Ctrl+C / Ctrl+V만으로 MDLAB에 붙여넣어 분석
+              <strong>엑셀 / 구글 스프레드시트 붙여넣기:</strong> 정리된 날짜·수치 표를 복사(Ctrl+C)해 MDLAB에 바로 붙여넣어(Ctrl+V) 모델링 진행
             </li>
           </ul>
         </section>
 
-        {/* 5. 평가 루브릭 */}
+        {/* 5. 점검 기준(루브릭) */}
         <section id="rubric" className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <CheckSquare className="h-5 w-5 text-indigo-600" />
-            5. 미적분Ⅰ 탐구보고서 평가 루브릭 (예시)
+            5. 수학적 모델링 탐구보고서 점검 기준 (루브릭 예시)
           </h2>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-100 text-slate-800">
                 <tr>
-                  <th className="w-28 px-3 py-2.5">평가 영역</th>
+                  <th className="w-28 px-3 py-2.5">점검 영역</th>
                   <th className="px-3 py-2.5">탁월 (A)</th>
                   <th className="px-3 py-2.5">우수 (B)</th>
                   <th className="px-3 py-2.5">보통 (C)</th>
-                  <th className="px-3 py-2.5">노력 요함 (D)</th>
+                  <th className="px-3 py-2.5">보완 필요 (D)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 <tr>
                   <td className="px-3 py-2.5 font-bold">주제 선정 및 데이터 이해</td>
-                  <td className="px-3 py-2.5">진로 연계성이 뚜렷하며 데이터 출처·단위·상대지수 특성을 정확히 명시함</td>
+                  <td className="px-3 py-2.5">탐구 동기와 질문이 분명하며 데이터 출처·단위·지표 특성을 정확히 명시함</td>
                   <td className="px-3 py-2.5">적절한 시계열 데이터를 수집하고 출처와 분석 구간을 명확히 기록함</td>
                   <td className="px-3 py-2.5">데이터를 수집했으나 단위나 상대지표의 의미를 일부 부정확하게 서술함</td>
                   <td className="px-3 py-2.5">데이터 출처·구간이 누락되거나 주제와 무관한 자료를 사용함</td>
@@ -303,9 +302,9 @@ export function TeacherGuideClient() {
 
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-5 text-xs leading-relaxed text-slate-700">
             <div>
-              <strong className="text-slate-900">1. 탐구 동기 및 진로 연계성 (의학·보건 희망 학생 예시):</strong>
+              <strong className="text-slate-900">1. 탐구 동기 및 배경 (예시):</strong>
               <p className="mt-0.5">
-                감염병 유행 초기에 대중의 검색 관심도가 얼마나 빠르게 증가하는지 수학적으로 파악하면 보건 홍보와 예방접종 안내 시기를 정하는 데 도움이 될 것이라 생각하여, 6일간의 유행 정점기 가상 관심도 데이터를 미적분Ⅰ 개념으로 분석해 보았다.
+                감염병 유행 초기에 대중의 검색 관심도가 얼마나 빠르게 증가하는지 수학적으로 파악하면 보건 홍보와 예방접종 안내 시기를 정하는 데 도움이 될 것이라 생각하여, 6일간의 유행 정점기 예시 관심도 데이터를 다항함수 모델링과 미분·정적분으로 분석해 보았다.
               </p>
             </div>
             <div>
@@ -352,9 +351,9 @@ export function TeacherGuideClient() {
           </div>
         </section>
 
-        {/* 7. 교사용 정답 및 해설 예시 (학생 기본 탐구 흐름과 분리) */}
+        {/* 7. 표준 실습 모델 검산 정답 및 오개념 안내 (기본 탐구 흐름과 분리) */}
         <section
-          id="teacher-answers"
+          id="answer-key"
           className="rounded-2xl border border-amber-300 bg-amber-50/60 p-6 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -362,10 +361,10 @@ export function TeacherGuideClient() {
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
               <div>
                 <h2 className="text-base font-bold text-amber-950">
-                  7. 교사용 정답 및 해설 예시 (학생 탐구 흐름과 분리됨)
+                  7. 표준 실습 모델 검산 정답 및 오개념 안내 (분리 보관)
                 </h2>
                 <p className="text-xs text-amber-900">
-                  학생이 스스로 계산하는 기본 워크스페이스에는 정답이 자동 노출되지 않습니다. 수업 중 교사가 검산·피드백할 때만 아래 버튼을 눌러 확인하세요.
+                  스스로 계산하는 기본 워크스페이스에는 정답이 자동 노출되지 않습니다. 검산이나 지도·피드백이 필요할 때만 아래 버튼을 눌러 확인하세요.
                 </p>
               </div>
             </div>
@@ -378,12 +377,12 @@ export function TeacherGuideClient() {
               {showAnswerKey ? (
                 <>
                   <EyeOff className="h-4 w-4" />
-                  교사용 해설 숨기기
+                  검산 해설 숨기기
                 </>
               ) : (
                 <>
                   <Eye className="h-4 w-4" />
-                  교사용 해설 펼치기
+                  검산 해설 펼치기
                 </>
               )}
             </Button>
@@ -407,7 +406,7 @@ export function TeacherGuideClient() {
               </div>
               <div className="border-t border-slate-100 pt-3">
                 <h3 className="text-sm font-bold text-slate-900">
-                  B. 지도 시 자주 발생하는 학생 오개념 체크리스트
+                  B. 모델링·미적분 해석 시 자주 나오는 오개념 체크리스트
                 </h3>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   <li>

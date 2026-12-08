@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MDLAB — 고등학교 미적분Ⅰ 데이터 탐구 실험실",
+  title: "MDLAB — 데이터 기반 수학적 모델링 실험실",
   description:
-    "실제 데이터를 다항함수로 모델링하고 미분과 정적분으로 직접 탐구하는 고등학교 미적분Ⅰ 교육용 웹 플랫폼",
+    "실제 시계열 데이터를 함수로 모델링하고 미분과 정적분으로 직접 분석하는 수학적 모델링 웹 플랫폼",
 };
 
 export default function RootLayout({

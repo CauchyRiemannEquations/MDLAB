@@ -131,7 +131,7 @@ function resolveInitialProjectFromQuery(
     const fresh = createEmptyProject({
       careerField: presetField || "의학·보건",
       mainKeyword: presetKeyword || "",
-      title: presetKeyword ? `${presetKeyword} 관심도 변화의 미적분 탐구` : "",
+      title: presetKeyword ? `${presetKeyword} 변화의 수학적 모델링 탐구` : "",
     });
     if (
       sourceParam === "worldbank" ||
@@ -488,7 +488,7 @@ function WorkspaceShellInner({
           </Link>
           <span className="hidden text-slate-300 sm:inline">/</span>
           <span className="hidden truncate text-sm font-medium text-slate-700 sm:inline max-w-[260px]">
-            {project.topic.title || project.topic.mainKeyword || "새 미적분 탐구"}
+            {project.topic.title || project.topic.mainKeyword || "새 모델링 탐구"}
           </span>
           {project.dataset.source?.isSample && (
             <Badge variant="amber" className="hidden md:inline-flex">
@@ -549,7 +549,7 @@ function WorkspaceShellInner({
           <Button asChild variant="outline" size="sm">
             <Link href="/teacher">
               <GraduationCap className="h-4 w-4" />
-              <span className="hidden sm:inline">교사 가이드</span>
+              <span className="hidden sm:inline">활용 가이드</span>
             </Link>
           </Button>
         </div>

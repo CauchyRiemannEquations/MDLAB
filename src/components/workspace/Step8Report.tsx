@@ -76,7 +76,7 @@ export function Step8Report({
   const title =
     project.report.reportTitle ||
     project.topic.title ||
-    "미적분Ⅰ 데이터 탐구보고서";
+    "수학적 모델링 탐구보고서";
   const unitLabel = getTimeUnitLabel(project.visualization.timeUnit);
   const fLatex = formatPolynomialLatex(activeCoeffs, {
     fnName: "f",
@@ -142,7 +142,7 @@ export function Step8Report({
               A4 탐구보고서 미리보기 및 저장
             </h1>
             <p className="mt-1 text-xs text-slate-600">
-              그래프, 수집 조건, 선택한 다항함수는 자동으로 삽입되며, 학생이 작성한 동기·계산 과정·해석·결론이 하나의 A4 보고서로 구성됩니다.
+              그래프, 수집 조건, 선택한 다항함수는 자동으로 삽입되며, 직접 작성한 동기·계산 과정·해석·결론이 하나의 A4 보고서로 구성됩니다.
             </p>
           </div>
           <Button type="button" size="lg" onClick={handlePrint}>
@@ -171,11 +171,11 @@ export function Step8Report({
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              학급 / 모둠 (선택 · 로컬 인쇄용)
+              소속 / 모둠 (선택 · 로컬 인쇄용)
             </label>
             <Input
               className="mt-1 text-xs"
-              placeholder="예: 2학년 3반 (서버에 저장되지 않음)"
+              placeholder="예: 수학 모델링 모둠 (서버에 저장되지 않음)"
               value={project.report.classLabel}
               onChange={(e) =>
                 onUpdate((prev) => ({
@@ -262,7 +262,7 @@ export function Step8Report({
         <header className="border-b-2 border-slate-900 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span className="font-semibold text-indigo-700">
-              고등학교 미적분Ⅰ 데이터 기반 수학 탐구보고서 · MDLAB
+              데이터 기반 수학적 모델링 탐구보고서 · MDLAB
             </span>
             <span>작성일: {new Date().toISOString().slice(0, 10)}</span>
           </div>
@@ -271,7 +271,7 @@ export function Step8Report({
           </h2>
           <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-slate-700">
             <span>
-              <strong>진로 분야:</strong> {project.topic.careerField || "미지정"}
+              <strong>탐구 분야:</strong> {project.topic.careerField || "미지정"}
             </span>
             <span>·</span>
             <span>
@@ -299,10 +299,10 @@ export function Step8Report({
           </div>
         </header>
 
-        {/* 2. 탐구 동기 및 진로 연계성 */}
+        {/* 2. 탐구 동기 및 배경 */}
         <section className="print-break-avoid space-y-1.5">
           <h3 className="text-base font-bold text-slate-900">
-            1. 탐구 동기 및 진로 연계성
+            1. 탐구 동기 및 배경
           </h3>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
             {project.topic.motivation || "작성된 내용이 없습니다. (1단계에서 입력)"}
@@ -545,7 +545,7 @@ export function Step8Report({
           <div className="space-y-2 rounded-lg border border-slate-200 p-4 text-sm text-slate-700">
             <div>
               <strong>적분 구간:</strong> [{project.integralLab.a.toFixed(1)},{" "}
-              {project.integralLab.b.toFixed(1)}] ({unitLabel}) · 학생 계산값:{" "}
+              {project.integralLab.b.toFixed(1)}] ({unitLabel}) · 직접 계산값:{" "}
               <span className="font-mono font-semibold">
                 {project.integralLab.studentIntegralAnswer || "(미입력)"}
               </span>

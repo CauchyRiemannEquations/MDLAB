@@ -1,5 +1,5 @@
 /**
- * 진로별 추천 탐구 주제 목록 (프롬프트 5장 기준)
+ * 분야별 탐구 주제 예시 목록
  */
 
 export interface CareerTopicCategory {

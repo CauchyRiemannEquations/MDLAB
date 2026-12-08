@@ -369,14 +369,14 @@ export const SAMPLE_DATASETS: SampleDatasetDefinition[] = [
     ],
   },
 
-  // 7. 미적분Ⅰ 검산용 표준 이차함수 실습 데이터: f(x) = -3(x-3)^2 + 30 on [0, 6]
+  // 7. 검산용 표준 이차함수 실습 데이터: f(x) = -3(x-3)^2 + 30 on [0, 6]
   {
     id: "sample-calculus-benchmark",
     title: "[기초 실습] 표준 포물선 관심도 모델 f(x) = -3(x-3)² + 30",
     careerField: "교육",
     badge: "학습용 가상 데이터",
     summary:
-      "도함수 f'(x) = -6x + 18, 최댓값 30 (x = 3), 정적분값 126 (0 ≤ x ≤ 6)을 손으로 정확히 검산해 볼 수 있는 미적분Ⅰ 기초 실습용 가상 데이터입니다.",
+      "도함수 f'(x) = -6x + 18, 최댓값 30 (x = 3), 정적분값 126 (0 ≤ x ≤ 6)을 손으로 정확히 검산해 볼 수 있는 수학적 모델링·미적분 기초 실습 예시 데이터입니다.",
     recommendedDegree: 2,
     recommendedTimeUnit: "day",
     suggestedKeyword: "미적분 실습",
