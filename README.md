@@ -2,7 +2,7 @@
 
 > **실제 시계열 데이터를 다항함수로 모델링하고, 미분과 정적분으로 직접 탐구하는 수학적 모델링 웹 애플리케이션**
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FCauchyRiemannEquations%2FMDLAB&project-name=mdlab&repository-name=MDLAB&env=ENABLE_NAVER_API&envDescription=false%EB%A1%9C%20%EC%84%A4%EC%A0%95%ED%95%98%EB%A9%B4%20API%20%ED%82%A4%20%EC%97%86%EC%9D%B4%20%EB%B0%94%EB%A1%9C%20%EC%82%AC%EC%9A%A9%ED%95%A0%20%EC%88%98%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FCauchyRiemannEquations%2FMDLAB&project-name=mdlab&repository-name=MDLAB)
 
 MDLAB은 단순 통계 대시보드나 AI 보고서 자동 생성기가 아니라, 사용자가 관심 있는 분야의 실제 시계열 데이터를 수집하고 다항함수로 근사한 뒤 **도함수·극값·정적분 계산과 현실적 의미 해석을 직접 수행**하여 A4 탐구보고서까지 완성하도록 설계된 수학적 모델링 실험실입니다.
 
@@ -10,7 +10,7 @@ MDLAB은 단순 통계 대시보드나 AI 보고서 자동 생성기가 아니�
 
 ## 주요 특징 및 설계 원칙
 
-- **실제 데이터 중심 · 무키 실시간 통계 지원**: API 키 없이 무료로 실시간 조회되는 **World Bank 공식 통계 API**(약 1,460종 한글/영어 자유 검색 + 2개 국가 동시 비교), 2026년 규격 **NAVER API HUB**(검색어 트렌드·뉴스 검색), **CSV·XLSX 파일 업로드**, **엑셀/스프레드시트 붙여넣기**를 모두 지원합니다. (예시 데이터는 사용법 확인용 보조 체험으로 분리)
+- **실제 데이터 중심 · 무키 실시간 통계 지원**: API 키 없이 무료로 실시간 조회되는 **World Bank 공식 통계 API**(약 1,460종 한글/영어 자유 검색 + 2개 국가 동시 비교), **CSV·XLSX 파일 업로드**, **엑셀/스프레드시트 붙여넣기**를 모두 지원합니다. (예시 데이터는 사용법 확인용 보조 체험으로 분리)
 - **사용자 주도 수학 탐구**: 데이터 수집·시각화·다항회귀는 자동화하되, 평균변화율·순간변화율·도함수 $f'(x)$·극값·정적분 계산과 해석은 직접 수행합니다. 기본 모드에서 정답을 선공개하지 않고 단계별 힌트와 수학적 동치 검증, 데이터 특성별 의미 귀띔을 제공합니다.
 - **투명한 수학적 모델링**: 과도한 블랙박스 없이 다항회귀, 잔차, $R^2$·RMSE, 외삽 한계와 부호·단위 해석까지 직관적으로 탐구할 수 있습니다.
 - **무회원가입 · 저비용 운영**: 별도 DB 없이 브라우저 `localStorage` 자동 저장과 `.mdlab.json` 파일 백업을 사용하며, 개인정보를 서버에 저장하지 않습니다.
@@ -28,7 +28,7 @@ MDLAB은 단순 통계 대시보드나 AI 보고서 자동 생성기가 아니�
 | 수치·기호 수학 엔진 | 자체 구현 정규화 + Householder QR 다항회귀(0~4차), Rolle의 정리 기반 실근 탐색, 다항식 파서 및 수학적 동치 검증기 |
 | 파일 파싱 | PapaParse (CSV/TSV/붙여넣기), `read-excel-file/universal` (XLSX) |
 | API 검증·보안 | Zod v4, XSS 태그/URL 정제기, Upstash Redis REST / 메모리 하이브리드 Rate Limiter |
-| 테스트 | Vitest 5 (단위 테스트 32건) · Playwright (E2E 및 반응형/인쇄/동시접속 테스트 5건) |
+| 테스트 | Vitest 5 (단위 테스트 29건) · Playwright (E2E 및 반응형/인쇄/동시접속 테스트 5건) |
 | 배포 | Vercel |
 
 ---
@@ -59,14 +59,14 @@ cp .env.example .env.local
 npm run dev
 ```
 
-브라우저에서 `http://localhost:3000`에 접속합니다. 기본 설정(`ENABLE_NAVER_API=false`)으로 API 키 없이도 World Bank 무료 실시간 통계 검색과 CSV/XLSX/붙여넣기 업로드의 모든 수학적 모델링·미적분 탐구 기능을 즉시 사용할 수 있습니다.
+브라우저에서 `http://localhost:3000`에 접속합니다. 별도의 API 키 없이도 World Bank 무료 실시간 통계 검색과 CSV/XLSX/붙여넣기 업로드의 모든 수학적 모델링·미적분 탐구 기능을 즉시 사용할 수 있습니다.
 
 ### 2. 검증 스크립트
 
 ```bash
 npm run typecheck   # TypeScript 정적 타입 검사
 npm run lint        # ESLint 검사
-npm run test        # Vitest 단위 테스트 (32개)
+npm run test        # Vitest 단위 테스트 (29개)
 npm run build       # Next.js 프로덕션 빌드
 npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스트 (5개)
 ```
@@ -96,12 +96,9 @@ npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스
   - 브라우저 `localStorage` 자동 저장 및 새로고침 복구
 - **외부 데이터 및 보안**
   - World Bank Open Data API v2 무료 실시간 조회 및 약 1,460종 한글/영문 자동 번역 검색 (`/api/worldbank`, `/api/worldbank/search`)
-  - 2026+ NAVER API HUB 검색어 트렌드 API (`/api/naver/trend`, `POST /search-trend/v1/search`, `X-NCP-APIGW-API-KEY-ID`/`KEY`)
-  - 2026+ NAVER API HUB 뉴스 검색 API (`/api/naver/news`, `GET /search/v1/news`, 원문 링크 중심, 페이지네이션 한계 고지)
-  - 동일 요청 다중 키워드 비교 및 분리 조회 비교 경고
+  - 선택적 Gemini 소크라테스식 해석 귀띔 API (`/api/ai/status`, `/api/ai/hint`, `GEMINI_API_KEY` 미설정 시 숨김)
   - XLSX 파일 업로드 및 다중 시트 선택 (`read-excel-file/universal`)
-  - 뉴스 보도 시점 그래프 마커 연결
-  - 서버 전용 키 관리, Zod 파라미터 검증, XSS 태그/URL 정제, Upstash Redis REST + 메모리 폴백 호출 제한, `ENABLE_NAVER_API` 스위치, 오류 시 가상 데이터 자동 대체 금지
+  - 서버 전용 키 관리, Zod 파라미터 검증, XSS 태그/URL 정제, Upstash Redis REST + 메모리 폴백 호출 제한
 - **심화 기능**
   - 수동 함수 모델링 모드(실시간 계수 슬라이더/입력)
   - 사차함수(심화) 모델링 및 과적합 주의 안내
@@ -109,8 +106,7 @@ npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스
   - 규칙 기반 수학적 탐구 질문 추천 엔진(무LLM, 상관관계≠인과관계 안내)
   - 모바일 반응형 레이아웃 및 접근성 개선
 
-### 미구현 기능 및 실연동 확인 사항
-- **실제 NAVER API HUB 라이브 키 호출 테스트**: 개발 환경에 실제 NCP 인증 키가 제공되지 않아, 공식 2026 문서 규격에 기반한 **모의 응답(Mock) 단위 테스트**로 엔드포인트·인증 헤더·오류 코드·XSS 정제를 검증했습니다. 실제 배포 전 발급받은 키로 `.env.local`에 `ENABLE_NAVER_API=true`를 설정해 1회 실연동 확인이 필요합니다.
+### 설계상 제외 사항
 - **복잡한 계정/관리 대시보드**: 의도적으로 범위에서 제외하여 무로그인·저비용·개인정보 비저장 원칙을 지켰습니다.
 
 ---

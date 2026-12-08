@@ -237,7 +237,7 @@ export function Step8Report({
             title={
               allowCsv
                 ? "수집한 데이터를 CSV로 내보냅니다"
-                : "외부 API 원본 약관 준수를 위해 네이버 검색어 트렌드 원시 CSV 내보내기는 비활성화되어 있습니다"
+                : "현재 데이터 출처에서는 원시 CSV 내보내기가 제한되어 있습니다"
             }
             onClick={handleDownloadCsv}
           >

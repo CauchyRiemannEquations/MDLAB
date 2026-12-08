@@ -1,20 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Database,
-  ExternalLink,
   FileSpreadsheet,
   FlaskConical,
   Globe2,
-  Info,
-  Newspaper,
-  Plus,
   Search,
-  Trash2,
   Upload,
 } from "lucide-react";
 import {
@@ -47,7 +41,7 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Badge, Input, Textarea } from "@/components/ui/form-elements";
 
-export type CollectorTabId = "worldbank" | "naver" | "upload" | "news";
+export type CollectorTabId = "worldbank" | "upload";
 
 interface Step2CollectProps {
   project: InquiryProject;
@@ -55,27 +49,6 @@ interface Step2CollectProps {
   onUpdate: (updater: (prev: InquiryProject) => InquiryProject) => void;
   onNext: () => void;
 }
-
-interface ApiStatusResponse {
-  enabled: boolean;
-  configured: boolean;
-  mode: "live" | "disabled" | "missing_keys";
-  message: string;
-}
-
-const AGE_OPTIONS = [
-  { code: "1", label: "0~12세" },
-  { code: "2", label: "13~18세" },
-  { code: "3", label: "19~24세" },
-  { code: "4", label: "25~29세" },
-  { code: "5", label: "30~34세" },
-  { code: "6", label: "35~39세" },
-  { code: "7", label: "40~44세" },
-  { code: "8", label: "45~49세" },
-  { code: "9", label: "50~54세" },
-  { code: "10", label: "55~59세" },
-  { code: "11", label: "60세 이상" },
-];
 
 const WB_CATEGORIES: Array<"전체" | WorldBankCategory> = [
   "전체",
@@ -86,14 +59,6 @@ const WB_CATEGORIES: Array<"전체" | WorldBankCategory> = [
   "과학·기술",
 ];
 
-function getIsoOffsetDays(offsetDays: number): string {
-  const dt = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, "0");
-  const d = String(dt.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 export function Step2Collect({
   project,
   initialTab,
@@ -103,7 +68,6 @@ export function Step2Collect({
   const [activeTab, setActiveTab] = useState<CollectorTabId>(
     initialTab ?? "worldbank"
   );
-  const [apiStatus, setApiStatus] = useState<ApiStatusResponse | null>(null);
   const [showExampleDrawer, setShowExampleDrawer] = useState(false);
 
   // 1. World Bank 실제 통계 상태 (API 키 불필요 · WDI 전체 한글/영문 자유 검색)
@@ -140,38 +104,7 @@ export function Step2Collect({
   const [wbLoading, setWbLoading] = useState(false);
   const [wbError, setWbError] = useState<string | null>(null);
 
-  // 2. 네이버 검색어 트렌드 상태
-  const [groups, setGroups] = useState<
-    Array<{ groupName: string; keywordsText: string }>
-  >(() => [
-    {
-      groupName: project.topic.mainKeyword || "독감",
-      keywordsText: [
-        project.topic.mainKeyword || "독감",
-        ...project.topic.relatedKeywords,
-      ]
-        .filter(Boolean)
-        .join(", "),
-    },
-  ]);
-  const [startDate, setStartDate] = useState(() => getIsoOffsetDays(-90));
-  const [endDate, setEndDate] = useState(() => getIsoOffsetDays(-1));
-  const [timeUnit, setTimeUnit] = useState<"date" | "week" | "month">("date");
-  const [gender, setGender] = useState<"" | "m" | "f">("");
-  const [device, setDevice] = useState<"" | "pc" | "mo">("");
-  const [selectedAges, setSelectedAges] = useState<string[]>([]);
-  const [trendLoading, setTrendLoading] = useState(false);
-  const [trendError, setTrendError] = useState<string | null>(null);
-
-  // 3. 뉴스 검색 상태
-  const [newsQuery, setNewsQuery] = useState(
-    project.dataset.newsSearchQuery || project.topic.mainKeyword || ""
-  );
-  const [newsSort, setNewsSort] = useState<"sim" | "date">("sim");
-  const [newsLoading, setNewsLoading] = useState(false);
-  const [newsError, setNewsError] = useState<string | null>(null);
-
-  // 4. CSV / XLSX / 붙여넣기 상태
+  // 2. CSV / XLSX / 붙여넣기 상태
   const [pastedText, setPastedText] = useState("");
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const [uploadedBuffer, setUploadedBuffer] = useState<ArrayBuffer | null>(null);
@@ -186,25 +119,6 @@ export function Step2Collect({
   const [nonNegative, setNonNegative] = useState(true);
   const [parseIssues, setParseIssues] = useState<RowIssue[]>([]);
   const [uploadStatusMsg, setUploadStatusMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch("/api/naver/status")
-      .then((r) => r.json())
-      .then((data: ApiStatusResponse) => {
-        setApiStatus(data);
-        if (!initialTab && data.enabled) {
-          setActiveTab("naver");
-        }
-      })
-      .catch(() => {
-        setApiStatus({
-          enabled: false,
-          configured: false,
-          mode: "disabled",
-          message: "서버 API 상태를 확인하지 못했습니다.",
-        });
-      });
-  }, [initialTab]);
 
   const filteredWbIndicators = useMemo(() => {
     if (wbCategory === "전체") return WORLD_BANK_INDICATORS;
@@ -396,141 +310,6 @@ export function Step2Collect({
       );
     } finally {
       setWbLoading(false);
-    }
-  };
-
-  // 네이버 검색어 트렌드 API 호출
-  const handleFetchNaverTrend = async () => {
-    setTrendError(null);
-    const parsedGroups = groups
-      .map((g) => ({
-        groupName: g.groupName.trim(),
-        keywords: g.keywordsText
-          .split(",")
-          .map((k) => k.trim())
-          .filter(Boolean),
-      }))
-      .filter((g) => g.groupName && g.keywords.length > 0);
-
-    if (parsedGroups.length === 0) {
-      setTrendError("최소 1개 이상의 주제어와 검색어를 입력해 주세요.");
-      return;
-    }
-
-    setTrendLoading(true);
-    try {
-      const res = await fetch("/api/naver/trend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          startDate,
-          endDate,
-          timeUnit,
-          keywordGroups: parsedGroups,
-          device,
-          gender,
-          ages: selectedAges.length > 0 ? selectedAges : undefined,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setTrendError(
-          json.message ||
-            "네이버 검색어 트렌드 데이터를 가져오지 못했습니다."
-        );
-        return;
-      }
-
-      const results = json.data.results as Array<{
-        title: string;
-        keywords: string[];
-        data: Array<{ period: string; ratio: number }>;
-      }>;
-
-      const series: DataSeries[] = results.map((r, idx) => ({
-        id: `naver-${idx}-${r.title}`,
-        name: `${r.title} (상대 관심도)`,
-        unit: "관심도 지수(0~100)",
-        metricKind: "search_trend_ratio",
-        nonNegative: true,
-        keywords: r.keywords,
-        points: r.data.map((pt) => ({ date: pt.period, value: pt.ratio })),
-      }));
-
-      if (series.every((s) => s.points.length < 2)) {
-        setTrendError(
-          "조회된 기간에 충분한 검색 추이 데이터가 없습니다. 기간이나 검색어를 넓혀 보세요."
-        );
-        return;
-      }
-
-      applyDatasetToProject({
-        series,
-        source: {
-          type: "naver_trend",
-          isSample: false,
-          sourceLabel: "NAVER API HUB — 검색어 트렌드 API",
-          description:
-            "조회 기간 중 최대 검색량을 100으로 정규화한 상대적 검색 관심도(실제 검색 횟수 아님).",
-          collectedAt: new Date().toISOString(),
-          allowCsvExport: false,
-          naverQuery: {
-            startDate,
-            endDate,
-            timeUnit,
-            keywordGroups: parsedGroups,
-            device,
-            gender,
-            ages: selectedAges,
-          },
-        },
-        recommendedTimeUnit:
-          timeUnit === "date" ? "day" : timeUnit === "week" ? "week" : "month",
-      });
-    } catch {
-      setTrendError(
-        "네트워크 오류로 검색어 트렌드 요청에 실패했습니다. World Bank 통계나 CSV 업로드 탭을 이용해 보세요."
-      );
-    } finally {
-      setTrendLoading(false);
-    }
-  };
-
-  // 네이버 뉴스 검색 API 호출
-  const handleFetchNews = async () => {
-    setNewsError(null);
-    const q = newsQuery.trim();
-    if (!q) {
-      setNewsError("검색할 뉴스 키워드를 입력해 주세요.");
-      return;
-    }
-    setNewsLoading(true);
-    try {
-      const qs = new URLSearchParams({
-        query: q,
-        display: "15",
-        start: "1",
-        sort: newsSort,
-      });
-      const res = await fetch(`/api/naver/news?${qs.toString()}`);
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setNewsError(json.message || "뉴스 검색 요청에 실패했습니다.");
-        return;
-      }
-      onUpdate((prev) => ({
-        ...prev,
-        dataset: {
-          ...prev.dataset,
-          newsArticles: json.data.items as NewsArticle[],
-          newsSearchQuery: q,
-          newsTotalReported: json.data.totalReported ?? null,
-        },
-      }));
-    } catch {
-      setNewsError("네트워크 오류로 뉴스를 조회하지 못했습니다.");
-    } finally {
-      setNewsLoading(false);
     }
   };
 
@@ -732,19 +511,9 @@ export function Step2Collect({
             icon: Globe2,
           },
           {
-            id: "naver",
-            label: "네이버 검색어 트렌드",
-            icon: Search,
-          },
-          {
             id: "upload",
             label: "CSV · 엑셀 업로드",
             icon: FileSpreadsheet,
-          },
-          {
-            id: "news",
-            label: "관련 뉴스 검색",
-            icon: Newspaper,
           },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -1114,296 +883,7 @@ export function Step2Collect({
         </div>
       )}
 
-      {/* 탭 2: 네이버 검색어 트렌드 API */}
-      {activeTab === "naver" && (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-          {apiStatus && !apiStatus.enabled && (
-            <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                <div className="space-y-1">
-                  <div className="font-bold">
-                    현재 서버에 네이버 API 키가 비활성화되어 있습니다
-                  </div>
-                  <p>
-                    API 키 없이 네이버 트렌드를 쓰려면{" "}
-                    <a
-                      href="https://datalab.naver.com/keyword/trendSearch.naver"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-indigo-700 underline"
-                    >
-                      네이버 데이터랩 웹사이트
-                    </a>
-                    에서 엑셀을 받아 <strong>&lsquo;CSV·엑셀&rsquo;</strong> 탭에 올리거나, 왼쪽 <strong>&lsquo;World Bank 실제 통계&rsquo;</strong> 탭을 바로 이용해 보세요.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-start gap-2 rounded-lg border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5 text-xs text-indigo-950">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
-            <span>
-              검색어 트렌드 지수(0~100)는 실제 검색 횟수가 아닌 <strong>상대적 관심도</strong>입니다. 여러 키워드 비교 시 아래에서 함께 추가해 한 번에 조회하세요.
-            </span>
-          </div>
-
-          {/* 주제어 묶음 */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-bold text-slate-900">
-                검색어 주제 묶음 (최대 5개 동시 비교)
-              </label>
-              {groups.length < 5 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setGroups((prev) => [
-                      ...prev,
-                      { groupName: "", keywordsText: "" },
-                    ])
-                  }
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  비교 키워드 추가
-                </Button>
-              )}
-            </div>
-
-            {groups.map((g, idx) => (
-              <div
-                key={idx}
-                className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-12"
-              >
-                <div className="sm:col-span-4">
-                  <label className="block text-xs font-medium text-slate-600">
-                    주제어 {idx + 1}
-                  </label>
-                  <Input
-                    className="mt-1 h-8 text-xs"
-                    placeholder="예: 전기차"
-                    value={g.groupName}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setGroups((prev) =>
-                        prev.map((item, i) =>
-                          i === idx
-                            ? {
-                                ...item,
-                                groupName: val,
-                                keywordsText:
-                                  item.keywordsText === item.groupName
-                                    ? val
-                                    : item.keywordsText,
-                              }
-                            : item
-                        )
-                      );
-                    }}
-                  />
-                </div>
-                <div className="sm:col-span-7">
-                  <label className="block text-xs font-medium text-slate-600">
-                    유사 검색어 (쉼표 구분)
-                  </label>
-                  <Input
-                    className="mt-1 h-8 text-xs"
-                    placeholder="예: 전기차, EV, 전기자동차"
-                    value={g.keywordsText}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setGroups((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, keywordsText: val } : item
-                        )
-                      );
-                    }}
-                  />
-                </div>
-                <div className="flex items-end justify-end sm:col-span-1">
-                  {groups.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-slate-500 hover:text-rose-600"
-                      onClick={() =>
-                        setGroups((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      aria-label="주제어 삭제"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                시작일
-              </label>
-              <Input
-                type="date"
-                className="mt-1 text-xs"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                종료일
-              </label>
-              <Input
-                type="date"
-                className="mt-1 text-xs"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                단위
-              </label>
-              <select
-                className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-                value={timeUnit}
-                onChange={(e) =>
-                  setTimeUnit(e.target.value as "date" | "week" | "month")
-                }
-              >
-                <option value="date">일간</option>
-                <option value="week">주간</option>
-                <option value="month">월간</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                성별 (선택)
-              </label>
-              <select
-                className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-                value={gender}
-                onChange={(e) => setGender(e.target.value as "" | "m" | "f")}
-              >
-                <option value="">전체</option>
-                <option value="f">여성</option>
-                <option value="m">남성</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                기기 (선택)
-              </label>
-              <select
-                className="mt-1 flex h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-                value={device}
-                onChange={(e) => setDevice(e.target.value as "" | "pc" | "mo")}
-              >
-                <option value="">전체</option>
-                <option value="mo">모바일</option>
-                <option value="pc">PC</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-slate-500">빠른 기간:</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setStartDate(getIsoOffsetDays(-30));
-                setEndDate(getIsoOffsetDays(-1));
-                setTimeUnit("date");
-              }}
-            >
-              최근 30일
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setStartDate(getIsoOffsetDays(-90));
-                setEndDate(getIsoOffsetDays(-1));
-                setTimeUnit("date");
-              }}
-            >
-              최근 90일
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setStartDate(getIsoOffsetDays(-365));
-                setEndDate(getIsoOffsetDays(-1));
-                setTimeUnit("week");
-              }}
-            >
-              최근 1년 (주간)
-            </Button>
-          </div>
-
-          <details className="rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2 text-xs">
-            <summary className="cursor-pointer font-semibold text-slate-700">
-              연령대 세부 필터 (선택 사항)
-            </summary>
-            <div className="mt-2 flex flex-wrap gap-1.5 pb-1">
-              {AGE_OPTIONS.map((age) => {
-                const active = selectedAges.includes(age.code);
-                return (
-                  <button
-                    key={age.code}
-                    type="button"
-                    onClick={() =>
-                      setSelectedAges((prev) =>
-                        active
-                          ? prev.filter((c) => c !== age.code)
-                          : [...prev, age.code]
-                      )
-                    }
-                    className={`rounded-md border px-2 py-1 text-xs cursor-pointer ${
-                      active
-                        ? "border-teal-600 bg-teal-600 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    {age.label}
-                  </button>
-                );
-              })}
-            </div>
-          </details>
-
-          {trendError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
-            >
-              {trendError}
-            </div>
-          )}
-
-          <Button
-            type="button"
-            onClick={handleFetchNaverTrend}
-            disabled={trendLoading}
-          >
-            <Search className="h-4 w-4" />
-            {trendLoading ? "데이터 조회 중..." : "네이버 검색어 트렌드 조회"}
-          </Button>
-        </div>
-      )}
-
-      {/* 탭 3: CSV / XLSX 업로드 및 붙여넣기 */}
+      {/* 탭 2: CSV / XLSX 업로드 및 붙여넣기 */}
       {activeTab === "upload" && (
         <div className="space-y-5 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-6 shadow-xs">
           <div className="grid gap-5 lg:grid-cols-2">
@@ -1646,80 +1126,6 @@ export function Step2Collect({
               <Button type="button" onClick={handleApplyTabularData}>
                 선택한 열로 데이터 적용하기
               </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 탭 4: 관련 뉴스 검색 */}
-      {activeTab === "news" && (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs text-slate-600">
-            관심도나 지표가 급변한 시점의 사회적 사건을 확인하기 위해 관련 뉴스 원문 링크를 검색합니다. (조회 결과는 해당 기간 전체 기사 수가 아닙니다.)
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            <Input
-              className="max-w-md"
-              placeholder="관련 뉴스 검색어 (예: 출산율 대책, 전기차 보조금)"
-              value={newsQuery}
-              onChange={(e) => setNewsQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleFetchNews();
-                }
-              }}
-            />
-            <select
-              className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-              value={newsSort}
-              onChange={(e) => setNewsSort(e.target.value as "sim" | "date")}
-            >
-              <option value="sim">관련도순</option>
-              <option value="date">최신순</option>
-            </select>
-            <Button type="button" onClick={handleFetchNews} disabled={newsLoading}>
-              <Newspaper className="h-4 w-4" />
-              {newsLoading ? "검색 중..." : "뉴스 검색"}
-            </Button>
-          </div>
-
-          {newsError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
-            >
-              {newsError}
-            </div>
-          )}
-
-          {project.dataset.newsArticles.length > 0 && (
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
-              {project.dataset.newsArticles.map((art) => (
-                <div key={art.id} className="p-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <h4 className="text-sm font-semibold text-slate-900">
-                      {art.title}
-                    </h4>
-                    <span className="shrink-0 font-mono text-xs text-slate-500">
-                      {art.pubDateIso || art.pubDate}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">{art.description}</p>
-                  {(art.originallink || art.link) && (
-                    <a
-                      href={art.originallink || art.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
-                    >
-                      원문 보기
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              ))}
             </div>
           )}
         </div>

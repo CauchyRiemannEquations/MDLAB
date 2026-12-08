@@ -131,11 +131,7 @@ function resolveInitialProjectFromQuery(
       mainKeyword: presetKeyword || "",
       title: presetKeyword ? `${presetKeyword} 변화의 수학적 모델링 탐구` : "",
     });
-    if (
-      sourceParam === "worldbank" ||
-      sourceParam === "naver" ||
-      sourceParam === "upload"
-    ) {
+    if (sourceParam === "worldbank" || sourceParam === "upload") {
       fresh.currentStep = "collect";
     }
     saveProject(fresh);
@@ -460,10 +456,7 @@ function WorkspaceShellInner({
 
   const sourceParam = searchParams.get("source");
   const initialCollectorTab: CollectorTabId | undefined =
-    sourceParam === "worldbank" ||
-    sourceParam === "naver" ||
-    sourceParam === "upload" ||
-    sourceParam === "news"
+    sourceParam === "worldbank" || sourceParam === "upload"
       ? sourceParam
       : undefined;
 

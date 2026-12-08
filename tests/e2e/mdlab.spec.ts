@@ -25,11 +25,11 @@ test("미니멀 메인 화면 진입 및 API 상태 확인", async ({ page }) =>
   await page.getByRole("link", { name: /새로운 탐구 시작/ }).click();
   await expect(page.getByText("Step 1 · 실제 데이터 수집")).toBeVisible();
 
-  // API 비활성 상태에서 /api/naver/status 확인
-  const statusRes = await page.request.get("/api/naver/status");
+  // 서버 AI 상태 API 응답 확인
+  const statusRes = await page.request.get("/api/ai/status");
   expect(statusRes.ok()).toBeTruthy();
   const statusJson = await statusRes.json();
-  expect(statusJson.enabled).toBe(false);
+  expect(typeof statusJson.enabled).toBe("boolean");
 });
 
 test("인앱 World Bank 한글 자유 검색(자동 번역) 및 국가 비교 그래프 연결 확인", async ({
@@ -268,7 +268,7 @@ test("모바일 화면 반응형 레이아웃 및 30명 이상 동시 접속 안
 }) => {
   const concurrentResults = await Promise.all(
     Array.from({ length: 35 }, (_, idx) =>
-      page.request.get(idx % 2 === 0 ? "/api/naver/status" : "/")
+      page.request.get(idx % 2 === 0 ? "/api/ai/status" : "/")
     )
   );
   for (const r of concurrentResults) {

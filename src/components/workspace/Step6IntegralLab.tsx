@@ -687,7 +687,7 @@ export function Step6IntegralLab({
               </h2>
               {!comparisonSeries || !comparisonCoeffs || !betweenAnalysis ? (
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-                  두 함수 사이의 넓이를 탐구하려면 <strong>비교 계열</strong>이 필요합니다. 1단계에서 2개 이상의 계열이 포함된 데이터(예: World Bank 2개국 비교, 복수 열 CSV/네이버 트렌드)를 불러온 뒤 2단계에서 비교 계열을 선택해 주세요.
+                  두 함수 사이의 넓이를 탐구하려면 <strong>비교 계열</strong>이 필요합니다. 1단계에서 2개 이상의 계열이 포함된 데이터(예: World Bank 2개국 비교, 복수 열 CSV/엑셀)를 불러온 뒤 2단계에서 비교 계열을 선택해 주세요.
                 </div>
               ) : (
                 <>
