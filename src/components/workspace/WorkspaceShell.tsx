@@ -11,11 +11,9 @@ import React, {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  BookOpen,
   Check,
   FileJson,
   FolderOpen,
-  GraduationCap,
   Home,
   Plus,
   Save,
@@ -548,12 +546,6 @@ function WorkspaceShellInner({
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">새 탐구</span>
           </Button>
-          <Button asChild variant="outline" size="sm" className="rounded-full bg-[#f4f8fc]/90">
-            <Link href="/teacher">
-              <GraduationCap className="h-4 w-4 text-[#006194]" />
-              <span className="hidden sm:inline">활용 가이드</span>
-            </Link>
-          </Button>
         </div>
       </header>
 
@@ -645,20 +637,13 @@ function WorkspaceShellInner({
             <p className="leading-relaxed">
               작업 내용은 브라우저에 자동 저장됩니다. 안전한 보관을 위해 상단 &lsquo;파일 백업&rsquo;을 권장합니다.
             </p>
-            <div className="flex items-center justify-between pt-0.5">
+            <div className="flex items-center pt-0.5">
               <Link
                 href="/"
                 className="inline-flex items-center gap-1 font-medium text-[#3f4850] transition-colors hover:text-[#006194]"
               >
                 <Home className="h-3.5 w-3.5" />
                 메인으로
-              </Link>
-              <Link
-                href="/teacher#example-report"
-                className="inline-flex items-center gap-1 font-medium text-[#006194] hover:underline"
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                예시 보고서
               </Link>
             </div>
           </div>

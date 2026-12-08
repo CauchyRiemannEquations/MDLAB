@@ -78,7 +78,6 @@ npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스
 - [API 키 발급 및 환경변수 설정 안내 (`docs/API_SETUP.md`)](docs/API_SETUP.md)
 - [Vercel 배포 가이드 (`docs/VERCEL_DEPLOY.md`)](docs/VERCEL_DEPLOY.md)
 - [사용자 안내서 (`docs/STUDENT_GUIDE.md`)](docs/STUDENT_GUIDE.md)
-- [활용 가이드 (`docs/TEACHER_GUIDE.md`)](docs/TEACHER_GUIDE.md)
 
 ---
 
@@ -103,12 +102,11 @@ npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스
   - XLSX 파일 업로드 및 다중 시트 선택 (`read-excel-file/universal`)
   - 뉴스 보도 시점 그래프 마커 연결
   - 서버 전용 키 관리, Zod 파라미터 검증, XSS 태그/URL 정제, Upstash Redis REST + 메모리 폴백 호출 제한, `ENABLE_NAVER_API` 스위치, 오류 시 가상 데이터 자동 대체 금지
-- **심화 기능 및 활용 가이드**
+- **심화 기능**
   - 수동 함수 모델링 모드(실시간 계수 슬라이더/입력)
   - 사차함수(심화) 모델링 및 과적합 주의 안내
   - 두 함수 사이의 넓이(Rolle 정리 기반 교점 탐색 및 구간 분할)
   - 규칙 기반 수학적 탐구 질문 추천 엔진(무LLM, 상관관계≠인과관계 안내)
-  - 활용 가이드(`/teacher`: 진행 구성 예시, 유의사항, 평가 점검 기준, 완성 예시 보고서, 수준별 탐구 안내, 무키 데이터 활용법, 분리된 검산 해설 토글)
   - 모바일 반응형 레이아웃 및 접근성 개선
 
 ### 미구현 기능 및 실연동 확인 사항

@@ -95,12 +95,6 @@ export function HomeClient() {
               MDLAB
             </span>
           </Link>
-          <Link
-            href="/teacher"
-            className="text-sm font-medium text-[#3f4850] transition-colors hover:text-[#006194]"
-          >
-            활용 가이드
-          </Link>
         </div>
       </header>
 
