@@ -20,7 +20,8 @@ export type DataSourceType =
   | "xlsx"
   | "paste"
   | "naver_trend"
-  | "world_bank";
+  | "world_bank"
+  | "owid";
 
 export type MetricKind =
   | "search_trend_ratio" // 네이버 검색어 트렌드 상대 관심도 (0~100, 검색 횟수 아님)
@@ -89,6 +90,15 @@ export interface DataSourceMetadata {
     countries: Array<{ code: string; name: string }>;
     startYear: number;
     endYear: number;
+  };
+  /** Our World in Data 조회 조건 기록 (보고서 자동 삽입용) */
+  owidQuery?: {
+    slug: string;
+    title: string;
+    entities: string[];
+    startYear: number;
+    endYear: number;
+    column?: string;
   };
 }
 

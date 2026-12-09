@@ -10,7 +10,7 @@ MDLAB은 단순 통계 대시보드나 AI 보고서 자동 생성기가 아니�
 
 ## 주요 특징 및 설계 원칙
 
-- **실제 데이터 중심 · 무키 실시간 통계 지원**: API 키 없이 무료로 실시간 조회되는 **World Bank 공식 통계 API**(약 1,460종 한글/영어 자유 검색 + 2개 국가 동시 비교), **CSV·XLSX 파일 업로드**, **엑셀/스프레드시트 붙여넣기**를 모두 지원합니다. (예시 데이터는 사용법 확인용 보조 체험으로 분리)
+- **실제 데이터 중심 · 무키 실시간 통계 지원**: API 키 없이 무료로 실시간 조회되는 **World Bank 공식 통계 API**(약 1,460종 한글/영어 자유 검색 + 2개 국가 동시 비교), **Our World in Data (OWID) 공식 공개 API**(전기차·태양광·AI·우주·CO₂·지구 기온 등 수천 종 한글/영어 검색 + 2개 국가/전세계 비교), **CSV·XLSX 파일 업로드**, **엑셀/스프레드시트 붙여넣기**를 모두 지원합니다. (예시 데이터는 사용법 확인용 보조 체험으로 분리)
 - **사용자 주도 수학 탐구**: 데이터 수집·시각화·다항회귀는 자동화하되, 평균변화율·순간변화율·도함수 $f'(x)$·극값·정적분 계산과 해석은 직접 수행합니다. 기본 모드에서 정답을 선공개하지 않고 단계별 힌트와 수학적 동치 검증, 데이터 특성별 의미 귀띔을 제공합니다.
 - **투명한 수학적 모델링**: 과도한 블랙박스 없이 다항회귀, 잔차, $R^2$·RMSE, 외삽 한계와 부호·단위 해석까지 직관적으로 탐구할 수 있습니다.
 - **무회원가입 · 저비용 운영**: 별도 DB 없이 브라우저 `localStorage` 자동 저장과 `.mdlab.json` 파일 백업을 사용하며, 개인정보를 서버에 저장하지 않습니다.
@@ -28,7 +28,7 @@ MDLAB은 단순 통계 대시보드나 AI 보고서 자동 생성기가 아니�
 | 수치·기호 수학 엔진 | 자체 구현 정규화 + Householder QR 다항회귀(0~4차), Rolle의 정리 기반 실근 탐색, 다항식 파서 및 수학적 동치 검증기 |
 | 파일 파싱 | PapaParse (CSV/TSV/붙여넣기), `read-excel-file/universal` (XLSX) |
 | API 검증·보안 | Zod v4, XSS 태그/URL 정제기, Upstash Redis REST / 메모리 하이브리드 Rate Limiter |
-| 테스트 | Vitest 5 (단위 테스트 29건) · Playwright (E2E 및 반응형/인쇄/동시접속 테스트 5건) |
+| 테스트 | Vitest 5 (단위 테스트 33건) · Playwright (E2E 및 반응형/인쇄/동시접속 테스트 6건) |
 | 배포 | Vercel |
 
 ---
@@ -66,9 +66,9 @@ npm run dev
 ```bash
 npm run typecheck   # TypeScript 정적 타입 검사
 npm run lint        # ESLint 검사
-npm run test        # Vitest 단위 테스트 (29개)
+npm run test        # Vitest 단위 테스트 (33개)
 npm run build       # Next.js 프로덕션 빌드
-npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스트 (5개)
+npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스트 (6개)
 ```
 
 ---
@@ -96,6 +96,7 @@ npm run test:e2e    # Playwright E2E + 반응형 + 인쇄 + 동시 접속 테스
   - 브라우저 `localStorage` 자동 저장 및 새로고침 복구
 - **외부 데이터 및 보안**
   - World Bank Open Data API v2 무료 실시간 조회 및 약 1,460종 한글/영문 자동 번역 검색 (`/api/worldbank`, `/api/worldbank/search`)
+  - Our World in Data (OWID) 무료 실시간 차트 검색 및 Grapher CSV/메타데이터 파싱 (`/api/owid`, `/api/owid/search`)
   - 선택적 Gemini 소크라테스식 해석 귀띔 API (`/api/ai/status`, `/api/ai/hint`, `GEMINI_API_KEY` 미설정 시 숨김)
   - XLSX 파일 업로드 및 다중 시트 선택 (`read-excel-file/universal`)
   - 서버 전용 키 관리, Zod 파라미터 검증, XSS 태그/URL 정제, Upstash Redis REST + 메모리 폴백 호출 제한

@@ -148,6 +148,119 @@ test("인앱 World Bank 한글 자유 검색(자동 번역) 및 국가 비교 �
   await expect(page.getByText("단위: 년", { exact: false })).toBeVisible();
 });
 
+test("인앱 Our World in Data 한글 자유 검색 및 실물 단위 그래프 연결 확인", async ({
+  page,
+}) => {
+  await page.route("**/api/owid/search**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        data: {
+          query: "전기차",
+          translatedQuery: "electric car",
+          usedAutoTranslation: true,
+          totalMatches: 18,
+          usedFallbackCatalog: false,
+          results: [
+            {
+              slug: "electric-car-sales",
+              labelKo: "연간 전기차 판매 대수",
+              titleEn: "Electric car sales",
+              subtitle: "매년 새로 판매된 전기차 대수 추이",
+              unitHint: "대/년",
+              availableEntities: ["World", "China", "South Korea"],
+              isCurated: true,
+            },
+          ],
+        },
+      }),
+    });
+  });
+
+  await page.route("**/api/owid?*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        data: {
+          slug: "electric-car-sales",
+          title: "연간 전기차 판매 대수",
+          titleEn: "Electric car sales",
+          subtitle: "Annual new electric cars sold.",
+          columnKey: "ev_sales",
+          columnTitle: "Electric car sales",
+          availableColumns: [
+            { key: "ev_sales", title: "Electric car sales", unit: "cars", shortUnit: "" },
+          ],
+          availableEntities: ["World", "China", "South Korea"],
+          resolvedEntities: ["World", "China"],
+          unit: "만 대",
+          timeUnit: "year",
+          startYear: 2012,
+          endYear: 2024,
+          cached: false,
+          sourceUrl: "https://ourworldindata.org/grapher/electric-car-sales",
+          series: [
+            {
+              id: "owid-electric-car-sales-World",
+              name: "전 세계 · 연간 전기차 판매 대수",
+              unit: "만 대",
+              metricKind: "count",
+              nonNegative: true,
+              points: [
+                { date: "2018-01-01", value: 210 },
+                { date: "2020-01-01", value: 300 },
+                { date: "2022-01-01", value: 1020 },
+                { date: "2024-01-01", value: 1700 },
+              ],
+            },
+            {
+              id: "owid-electric-car-sales-China",
+              name: "중국 · 연간 전기차 판매 대수",
+              unit: "만 대",
+              metricKind: "count",
+              nonNegative: true,
+              points: [
+                { date: "2018-01-01", value: 110 },
+                { date: "2020-01-01", value: 115 },
+                { date: "2022-01-01", value: 590 },
+                { date: "2024-01-01", value: 1100 },
+              ],
+            },
+          ],
+        },
+      }),
+    });
+  });
+
+  await page.goto("/workspace?mode=new&source=owid");
+  await expect(
+    page.getByText("Our World in Data 전체 차트 검색 (한글 · 영어 지원)")
+  ).toBeVisible();
+
+  await page.locator("#owid-search-input").fill("전기차");
+  await page.getByRole("button", { name: "차트 검색" }).click();
+  await expect(page.getByText(/electric car/)).toBeVisible();
+
+  await page.getByRole("button", { name: "선택한 OWID 데이터 불러오기" }).click();
+  await expect(
+    page.getByText(/적용됨: 전 세계 · 연간 전기차 판매 대수/)
+  ).toBeVisible();
+
+  await page.screenshot({
+    path: path.join(SCREENSHOT_DIR, "09-owid-collect.png"),
+    fullPage: false,
+  });
+
+  await page.getByRole("button", { name: "바로 그래프 보기" }).click();
+  await expect(
+    page.getByRole("heading", { name: "전 세계 · 연간 전기차 판매 대수" })
+  ).toBeVisible();
+});
+
 test("표준 포물선 모델 f(x)=-3(x-3)^2+30 전체 8단계 탐구, 자동 저장 복구, 인쇄 및 스크린샷", async ({
   page,
 }) => {

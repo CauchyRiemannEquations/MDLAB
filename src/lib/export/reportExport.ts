@@ -90,6 +90,11 @@ export function buildReportMarkdown(ctx: ReportExportContext): string {
           `- **World Bank 조회 조건**: ${project.dataset.source.worldBankQuery.indicatorLabel} (${project.dataset.source.worldBankQuery.indicatorId}), 국가=${project.dataset.source.worldBankQuery.countries.map((c) => c.name).join(" vs ")}, 기간=${project.dataset.source.worldBankQuery.startYear}~${project.dataset.source.worldBankQuery.endYear}`,
         ]
       : []),
+    ...(project.dataset.source?.owidQuery
+      ? [
+          `- **Our World in Data 조회 조건**: ${project.dataset.source.owidQuery.title} (${project.dataset.source.owidQuery.slug}), 대상=${project.dataset.source.owidQuery.entities.join(" vs ")}, 기간=${project.dataset.source.owidQuery.startYear}~${project.dataset.source.owidQuery.endYear}`,
+        ]
+      : []),
     "",
     "## 4. 수집 데이터 관찰",
     project.visualization.observationNote || "(작성 내용 없음)",

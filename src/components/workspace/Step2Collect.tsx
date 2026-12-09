@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import {
   ArrowRight,
+  BarChart3,
   CheckCircle2,
   Database,
   FileSpreadsheet,
@@ -11,6 +12,14 @@ import {
   Search,
   Upload,
 } from "lucide-react";
+import {
+  getOwidChartBySlug,
+  OWID_CURATED_CHARTS,
+  OWID_ENTITIES,
+  OWID_ENTITY_KO_MAP,
+  type OwidCategory,
+  type OwidChartSpec,
+} from "@/lib/data/owidCatalog";
 import {
   getSampleDatasetById,
   SAMPLE_DATASETS,
@@ -41,7 +50,7 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Badge, Input, Textarea } from "@/components/ui/form-elements";
 
-export type CollectorTabId = "worldbank" | "upload";
+export type CollectorTabId = "worldbank" | "owid" | "upload";
 
 interface Step2CollectProps {
   project: InquiryProject;
@@ -57,6 +66,14 @@ const WB_CATEGORIES: Array<"전체" | WorldBankCategory> = [
   "경제·경영",
   "환경·에너지",
   "과학·기술",
+];
+
+const OWID_CATEGORIES: Array<"전체" | OwidCategory> = [
+  "전체",
+  "에너지·기후",
+  "기술·AI·우주",
+  "교통·산업",
+  "보건·인구",
 ];
 
 export function Step2Collect({
@@ -104,7 +121,46 @@ export function Step2Collect({
   const [wbLoading, setWbLoading] = useState(false);
   const [wbError, setWbError] = useState<string | null>(null);
 
-  // 2. CSV / XLSX / 붙여넣기 상태
+  // 2. Our World in Data (OWID) 공식 공개 차트 상태 (API 키 불필요 · 한글/영문 자유 검색)
+  const [owidCategory, setOwidCategory] = useState<"전체" | OwidCategory>("전체");
+  const [owidSlug, setOwidSlug] = useState<string>("electric-car-sales");
+  const [owidSelectedLabel, setOwidSelectedLabel] =
+    useState<string>("연간 전기차 판매 대수");
+  const [owidSearchQuery, setOwidSearchQuery] = useState<string>("");
+  const [owidSearchLoading, setOwidSearchLoading] = useState<boolean>(false);
+  const [owidSearchError, setOwidSearchError] = useState<string | null>(null);
+  const [owidSearchMeta, setOwidSearchMeta] = useState<{
+    query: string;
+    translatedQuery: string;
+    usedAutoTranslation: boolean;
+    totalMatches: number;
+  } | null>(null);
+  const [owidSearchResults, setOwidSearchResults] = useState<
+    Array<{
+      slug: string;
+      labelKo: string;
+      titleEn: string;
+      subtitle: string;
+      unitHint: string;
+      availableEntities: string[];
+      isCurated: boolean;
+    }>
+  >([]);
+  const [owidPrimaryEntity, setOwidPrimaryEntity] = useState<string>("World");
+  const [owidCompareEntity, setOwidCompareEntity] = useState<string>("China");
+  const [owidStartYear, setOwidStartYear] = useState<number>(2012);
+  const [owidEndYear, setOwidEndYear] = useState<number>(2024);
+  const [owidColumn, setOwidColumn] = useState<string>("");
+  const [owidAvailableColumns, setOwidAvailableColumns] = useState<
+    Array<{ key: string; title: string; unit: string; shortUnit: string }>
+  >([]);
+  const [owidAvailableEntities, setOwidAvailableEntities] = useState<string[]>(
+    []
+  );
+  const [owidLoading, setOwidLoading] = useState<boolean>(false);
+  const [owidError, setOwidError] = useState<string | null>(null);
+
+  // 3. CSV / XLSX / 붙여넣기 상태
   const [pastedText, setPastedText] = useState("");
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const [uploadedBuffer, setUploadedBuffer] = useState<ArrayBuffer | null>(null);
@@ -128,6 +184,16 @@ export function Step2Collect({
   const selectedWbSpec: WorldBankIndicatorSpec | undefined = useMemo(
     () => WORLD_BANK_INDICATORS.find((i) => i.id === wbIndicatorId),
     [wbIndicatorId]
+  );
+
+  const filteredOwidCharts = useMemo(() => {
+    if (owidCategory === "전체") return OWID_CURATED_CHARTS;
+    return OWID_CURATED_CHARTS.filter((c) => c.category === owidCategory);
+  }, [owidCategory]);
+
+  const selectedOwidSpec: OwidChartSpec | undefined = useMemo(
+    () => getOwidChartBySlug(owidSlug),
+    [owidSlug]
   );
 
   const applyDatasetToProject = (params: {
@@ -310,6 +376,179 @@ export function Step2Collect({
       );
     } finally {
       setWbLoading(false);
+    }
+  };
+
+  // Our World in Data 전체 차트 한글/영문 자유 검색
+  const handleSearchOwid = async (overrideQuery?: string) => {
+    const q = (overrideQuery ?? owidSearchQuery).trim();
+    if (!q) {
+      setOwidSearchResults([]);
+      setOwidSearchMeta(null);
+      setOwidSearchError(null);
+      return;
+    }
+    setOwidSearchError(null);
+    setOwidSearchLoading(true);
+    try {
+      const res = await fetch(
+        `/api/owid/search?q=${encodeURIComponent(q)}&limit=15`
+      );
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setOwidSearchError(
+          json.message || "OWID 차트 검색에 실패했습니다."
+        );
+        return;
+      }
+      const data = json.data as {
+        query: string;
+        translatedQuery: string;
+        usedAutoTranslation: boolean;
+        totalMatches: number;
+        results: Array<{
+          slug: string;
+          labelKo: string;
+          titleEn: string;
+          subtitle: string;
+          unitHint: string;
+          availableEntities: string[];
+          isCurated: boolean;
+        }>;
+      };
+      setOwidSearchMeta({
+        query: data.query,
+        translatedQuery: data.translatedQuery,
+        usedAutoTranslation: data.usedAutoTranslation,
+        totalMatches: data.totalMatches,
+      });
+      setOwidSearchResults(data.results);
+      if (data.results.length > 0) {
+        const first = data.results[0];
+        setOwidSlug(first.slug);
+        setOwidSelectedLabel(first.labelKo);
+        setOwidColumn("");
+        setOwidAvailableColumns([]);
+        setOwidAvailableEntities(first.availableEntities);
+        const curated = getOwidChartBySlug(first.slug);
+        if (curated) {
+          setOwidPrimaryEntity(curated.defaultPrimaryEntity);
+          setOwidCompareEntity(curated.defaultCompareEntity);
+          setOwidStartYear(curated.defaultStartYear);
+          setOwidEndYear(curated.defaultEndYear);
+        } else {
+          setOwidPrimaryEntity("AUTO");
+          setOwidCompareEntity("");
+          setOwidStartYear(2000);
+          setOwidEndYear(2025);
+        }
+      }
+    } catch {
+      setOwidSearchError(
+        "네트워크 오류로 OWID 검색에 실패했습니다. 아래 추천 차트를 선택해 보세요."
+      );
+    } finally {
+      setOwidSearchLoading(false);
+    }
+  };
+
+  // Our World in Data 실제 차트 데이터 불러오기 (API 키 불필요)
+  const handleFetchOwid = async (opts?: {
+    overrideEntities?: string[];
+    overrideColumn?: string;
+  }) => {
+    setOwidError(null);
+    setOwidLoading(true);
+    try {
+      const entities = opts?.overrideEntities ?? [
+        owidPrimaryEntity,
+        ...(owidCompareEntity && owidCompareEntity !== owidPrimaryEntity
+          ? [owidCompareEntity]
+          : []),
+      ];
+      const col = opts?.overrideColumn ?? owidColumn;
+      const qs = new URLSearchParams({
+        slug: owidSlug,
+        entities: entities.join(","),
+        startYear: String(owidStartYear),
+        endYear: String(owidEndYear),
+        ...(col ? { column: col } : {}),
+      });
+      const res = await fetch(`/api/owid?${qs.toString()}`);
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setOwidError(
+          json.message || "Our World in Data 차트를 불러오지 못했습니다."
+        );
+        if (Array.isArray(json.availableEntities)) {
+          setOwidAvailableEntities(json.availableEntities as string[]);
+        }
+        return;
+      }
+
+      const data = json.data as {
+        slug: string;
+        title: string;
+        titleEn: string;
+        subtitle: string;
+        columnKey: string;
+        columnTitle: string;
+        availableColumns: Array<{
+          key: string;
+          title: string;
+          unit: string;
+          shortUnit: string;
+        }>;
+        availableEntities: string[];
+        resolvedEntities: string[];
+        unit: string;
+        scaleNote?: string;
+        timeUnit: TimeUnit;
+        startYear: number;
+        endYear: number;
+        series: DataSeries[];
+      };
+
+      setOwidColumn(data.columnKey);
+      setOwidAvailableColumns(data.availableColumns);
+      setOwidAvailableEntities(data.availableEntities);
+
+      const entityLabels = data.resolvedEntities.map(
+        (e) => OWID_ENTITY_KO_MAP[e] ?? e
+      );
+      const entityTitle = entityLabels.join(" vs ");
+
+      applyDatasetToProject({
+        series: data.series,
+        source: {
+          type: "owid",
+          isSample: false,
+          sourceLabel: "Our World in Data (공식 공개 데이터)",
+          description: `${entityTitle} · ${data.title} (${data.startYear}~${data.endYear}년, 단위: ${data.unit})${data.scaleNote ? ` — ${data.scaleNote}` : ""}`,
+          collectedAt: new Date().toISOString(),
+          allowCsvExport: true,
+          owidQuery: {
+            slug: data.slug,
+            title: data.title,
+            entities: entityLabels,
+            startYear: data.startYear,
+            endYear: data.endYear,
+            column: data.columnKey,
+          },
+        },
+        recommendedTimeUnit: data.timeUnit,
+        recommendedDegree: 3,
+        autoTitle: `${entityTitle} ${data.title} 변화의 수학적 모델링 탐구`,
+        autoCareer: selectedOwidSpec?.category,
+        autoKeyword: data.title,
+        autoQuestion: selectedOwidSpec?.sampleQuestion,
+      });
+    } catch {
+      setOwidError(
+        "Our World in Data 서버에 연결하지 못했습니다. 네트워크를 확인하거나 CSV 업로드 탭을 이용해 주세요."
+      );
+    } finally {
+      setOwidLoading(false);
     }
   };
 
@@ -509,6 +748,11 @@ export function Step2Collect({
             id: "worldbank",
             label: "World Bank 통계",
             icon: Globe2,
+          },
+          {
+            id: "owid",
+            label: "Our World in Data",
+            icon: BarChart3,
           },
           {
             id: "upload",
@@ -883,7 +1127,443 @@ export function Step2Collect({
         </div>
       )}
 
-      {/* 탭 2: CSV / XLSX 업로드 및 붙여넣기 */}
+      {/* 탭 2: Our World in Data 공식 공개 데이터 (API 키 불필요 · 한글/영문 자유 검색) */}
+      {activeTab === "owid" && (
+        <div className="space-y-5 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-6 shadow-xs">
+          {/* 한글/영문 자유 검색창 */}
+          <div className="space-y-2.5">
+            <div>
+              <h2 className="text-base font-bold text-[#131b2e]">
+                Our World in Data 전체 차트 검색 (한글 · 영어 지원)
+              </h2>
+              <p className="text-xs text-[#5a6875]">
+                전기차·태양광·AI 투자·우주 발사·CO₂ 배출량·지구 기온 등 실제 단위가 살아있는 최신 과학·에너지·사회 데이터를 API 키 없이 바로 검색합니다.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="owid-search-input"
+                className="flex-1 min-w-[240px]"
+                placeholder="예: 전기차, 태양광, 인공지능, 우주, 이산화탄소, 기온, 원자력, solar, nuclear..."
+                value={owidSearchQuery}
+                onChange={(e) => setOwidSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSearchOwid();
+                  }
+                }}
+              />
+              <Button
+                type="button"
+                onClick={() => handleSearchOwid()}
+                disabled={owidSearchLoading}
+              >
+                <Search className="h-4 w-4" />
+                {owidSearchLoading ? "검색 중..." : "차트 검색"}
+              </Button>
+              {owidSearchMeta && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setOwidSearchQuery("");
+                    setOwidSearchMeta(null);
+                    setOwidSearchResults([]);
+                    setOwidSearchError(null);
+                  }}
+                >
+                  초기화
+                </Button>
+              )}
+            </div>
+
+            {/* 빠른 검색어 예시 */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-[#6f7e8c]">검색 예시:</span>
+              {["전기차", "태양광", "인공지능", "우주", "이산화탄소", "기온", "원자력", "기대수명"].map(
+                (kw) => (
+                  <button
+                    key={kw}
+                    type="button"
+                    onClick={() => {
+                      setOwidSearchQuery(kw);
+                      handleSearchOwid(kw);
+                    }}
+                    className="rounded-lg border border-[#d5e2ec] bg-[#f4f8fc] px-2.5 py-0.5 text-[11px] font-medium text-[#3f4850] transition-colors hover:border-[#006194] hover:bg-[#cce5ff]/40 hover:text-[#004b73] cursor-pointer"
+                  >
+                    {kw}
+                  </button>
+                )
+              )}
+            </div>
+
+            {owidSearchError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800"
+              >
+                {owidSearchError}
+              </div>
+            )}
+
+            {/* OWID 검색 결과 목록 */}
+            {owidSearchMeta && (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#eef5fb] px-3.5 py-2 text-xs text-[#3f4850]">
+                  <div>
+                    <strong className="text-[#131b2e]">
+                      &ldquo;{owidSearchMeta.query}&rdquo;
+                    </strong>
+                    {owidSearchMeta.usedAutoTranslation && (
+                      <span className="ml-1.5 text-[#006194]">
+                        → 자동 번역:{" "}
+                        <strong className="font-mono">
+                          {owidSearchMeta.translatedQuery}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-[#5a6875]">
+                    검색 결과{" "}
+                    <strong>
+                      {owidSearchMeta.totalMatches.toLocaleString()}건
+                    </strong>
+                  </span>
+                </div>
+
+                {owidSearchResults.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#c5d6e5] p-5 text-center text-xs text-[#5a6875]">
+                    일치하는 차트가 없습니다. 더 일반적인 단어(예: 태양광, 전기차, 탄소, 에너지, 우주)나 영문 단어로 다시 검색해 보세요.
+                  </div>
+                ) : (
+                  <div className="grid max-h-[300px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                    {owidSearchResults.map((hit) => {
+                      const active = owidSlug === hit.slug;
+                      return (
+                        <button
+                          key={hit.slug}
+                          type="button"
+                          onClick={() => {
+                            setOwidSlug(hit.slug);
+                            setOwidSelectedLabel(hit.labelKo);
+                            setOwidColumn("");
+                            setOwidAvailableColumns([]);
+                            setOwidAvailableEntities(hit.availableEntities);
+                            const curated = getOwidChartBySlug(hit.slug);
+                            if (curated) {
+                              setOwidPrimaryEntity(curated.defaultPrimaryEntity);
+                              setOwidCompareEntity(curated.defaultCompareEntity);
+                              setOwidStartYear(curated.defaultStartYear);
+                              setOwidEndYear(curated.defaultEndYear);
+                            } else {
+                              setOwidPrimaryEntity("AUTO");
+                              setOwidCompareEntity("");
+                            }
+                          }}
+                          className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                            active
+                              ? "border-[#006194] bg-[#cce5ff]/25 ring-1 ring-[#006194]"
+                              : "border-[#d5e2ec] bg-white hover:border-[#87c8fa] hover:bg-[#f4f8fc]"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-xs font-bold leading-snug text-[#131b2e]">
+                              {hit.labelKo}
+                            </span>
+                            {hit.unitHint && (
+                              <Badge variant="indigo" className="shrink-0 text-[10px]">
+                                {hit.unitHint}
+                              </Badge>
+                            )}
+                          </div>
+                          {hit.titleEn !== hit.labelKo && (
+                            <p className="mt-0.5 line-clamp-1 text-[11px] text-[#5a6875]">
+                              {hit.titleEn}
+                            </p>
+                          )}
+                          {hit.subtitle && (
+                            <p className="mt-1 line-clamp-2 text-[11px] text-[#5a6875]">
+                              {hit.subtitle}
+                            </p>
+                          )}
+                          <div className="mt-1 font-mono text-[10px] text-[#7f8c9a]">
+                            {hit.slug}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 검색 결과가 없을 때: 분야별 추천 OWID 차트 */}
+          {!owidSearchMeta && (
+            <div className="space-y-3 border-t border-[#e5edf5] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#5a6875]">
+                  미분·적분 해석이 선명한 추천 실물 데이터
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {OWID_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setOwidCategory(cat)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        owidCategory === cat
+                          ? "bg-[#006b5f] text-white"
+                          : "border border-[#d5e2ec] bg-[#f4f8fc] text-[#3f4850] hover:bg-[#e5f1fa]"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredOwidCharts.map((spec) => {
+                  const active = owidSlug === spec.slug;
+                  return (
+                    <button
+                      key={spec.slug}
+                      type="button"
+                      onClick={() => {
+                        setOwidSlug(spec.slug);
+                        setOwidSelectedLabel(spec.labelKo);
+                        setOwidPrimaryEntity(spec.defaultPrimaryEntity);
+                        setOwidCompareEntity(spec.defaultCompareEntity);
+                        setOwidStartYear(spec.defaultStartYear);
+                        setOwidEndYear(spec.defaultEndYear);
+                        setOwidColumn("");
+                        setOwidAvailableColumns([]);
+                        setOwidAvailableEntities([]);
+                        setOwidError(null);
+                      }}
+                      className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                        active
+                          ? "border-[#006194] bg-[#cce5ff]/25 ring-1 ring-[#006194]"
+                          : "border-[#d5e2ec] bg-white hover:border-[#87c8fa] hover:bg-[#f4f8fc]/70"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-bold text-[#131b2e]">
+                          {spec.labelKo}
+                        </span>
+                        <Badge variant="teal" className="shrink-0 text-[10px]">
+                          {spec.unitHint}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#5a6875]">
+                        {spec.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 국가/대상·연도·세부 지표 선택 */}
+          <div className="space-y-3 rounded-xl border border-[#d5e2ec]/80 bg-[#f4f8fc]/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="text-[#5a6875]">선택된 차트: </span>
+                <strong className="text-[#131b2e]">{owidSelectedLabel}</strong>
+                <span className="ml-1.5 font-mono text-[11px] text-[#6f7e8c]">
+                  ({owidSlug})
+                </span>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label
+                  htmlFor="owid-primary-entity"
+                  className="block text-xs font-semibold text-[#3f4850]"
+                >
+                  주 분석 대상
+                </label>
+                <select
+                  id="owid-primary-entity"
+                  className="mt-1 flex h-9 w-full rounded-xl border border-[#cdd9e5] bg-white px-2.5 text-xs text-[#131b2e]"
+                  value={owidPrimaryEntity}
+                  onChange={(e) => setOwidPrimaryEntity(e.target.value)}
+                >
+                  {OWID_ENTITIES.map((ent) => (
+                    <option key={ent.entity} value={ent.entity}>
+                      {ent.nameKo}
+                    </option>
+                  ))}
+                  {!OWID_ENTITIES.some((e) => e.entity === owidPrimaryEntity) && (
+                    <option value={owidPrimaryEntity}>{owidPrimaryEntity}</option>
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="owid-compare-entity"
+                  className="block text-xs font-semibold text-[#3f4850]"
+                >
+                  비교 대상 (선택)
+                </label>
+                <select
+                  id="owid-compare-entity"
+                  className="mt-1 flex h-9 w-full rounded-xl border border-[#cdd9e5] bg-white px-2.5 text-xs text-[#131b2e]"
+                  value={owidCompareEntity}
+                  onChange={(e) => setOwidCompareEntity(e.target.value)}
+                >
+                  <option value="">비교 안 함 (단일 대상)</option>
+                  {OWID_ENTITIES.filter(
+                    (e) => e.entity !== "AUTO" && e.entity !== owidPrimaryEntity
+                  ).map((ent) => (
+                    <option key={ent.entity} value={ent.entity}>
+                      {ent.nameKo}
+                    </option>
+                  ))}
+                  {owidCompareEntity &&
+                    !OWID_ENTITIES.some((e) => e.entity === owidCompareEntity) && (
+                      <option value={owidCompareEntity}>{owidCompareEntity}</option>
+                    )}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="owid-start-year"
+                  className="block text-xs font-semibold text-[#3f4850]"
+                >
+                  시작 연도
+                </label>
+                <Input
+                  id="owid-start-year"
+                  type="number"
+                  min={1800}
+                  max={2026}
+                  className="mt-1 h-9 text-xs font-mono"
+                  value={owidStartYear}
+                  onChange={(e) => setOwidStartYear(Number(e.target.value))}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="owid-end-year"
+                  className="block text-xs font-semibold text-[#3f4850]"
+                >
+                  종료 연도
+                </label>
+                <Input
+                  id="owid-end-year"
+                  type="number"
+                  min={1800}
+                  max={2026}
+                  className="mt-1 h-9 text-xs font-mono"
+                  value={owidEndYear}
+                  onChange={(e) => setOwidEndYear(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            {/* 다중 지표 차트일 경우 세부 컬럼 전환 */}
+            {owidAvailableColumns.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-[#dce6ef] pt-2.5 text-xs">
+                <span className="font-semibold text-[#3f4850]">세부 지표 선택:</span>
+                <select
+                  aria-label="OWID 세부 지표 선택"
+                  className="h-8 rounded-lg border border-[#cdd9e5] bg-white px-2.5 text-xs text-[#131b2e]"
+                  value={owidColumn}
+                  onChange={(e) => {
+                    const nextCol = e.target.value;
+                    setOwidColumn(nextCol);
+                    handleFetchOwid({ overrideColumn: nextCol });
+                  }}
+                >
+                  {owidAvailableColumns.map((col) => (
+                    <option key={col.key} value={col.key}>
+                      {col.title}
+                      {col.shortUnit ? ` (${col.shortUnit})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-[#6f7e8c]">빠른 기간:</span>
+              {[
+                { label: "2010~2024", s: 2010, e: 2024 },
+                { label: "2000~2024", s: 2000, e: 2024 },
+                { label: "1980~2024", s: 1980, e: 2024 },
+              ].map((p) => (
+                <Button
+                  key={p.label}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setOwidStartYear(p.s);
+                    setOwidEndYear(p.e);
+                  }}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => handleFetchOwid()}
+              disabled={owidLoading}
+            >
+              <BarChart3 className="h-4 w-4" />
+              {owidLoading
+                ? "OWID 데이터 불러오는 중..."
+                : "선택한 OWID 데이터 불러오기"}
+            </Button>
+          </div>
+
+          {owidError && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+            >
+              <div>{owidError}</div>
+              {owidAvailableEntities.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="font-semibold text-rose-900">
+                    이 차트에서 바로 선택:
+                  </span>
+                  {owidAvailableEntities.slice(0, 8).map((ent) => (
+                    <button
+                      key={ent}
+                      type="button"
+                      onClick={() => {
+                        setOwidPrimaryEntity(ent);
+                        setOwidCompareEntity("");
+                        handleFetchOwid({ overrideEntities: [ent] });
+                      }}
+                      className="rounded-lg border border-rose-300 bg-white px-2 py-0.5 text-[11px] font-medium text-rose-900 hover:bg-rose-100 cursor-pointer"
+                    >
+                      {OWID_ENTITY_KO_MAP[ent] ?? ent}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 탭 3: CSV / XLSX 업로드 및 붙여넣기 */}
       {activeTab === "upload" && (
         <div className="space-y-5 rounded-2xl border border-[#d5e2ec]/80 bg-white/95 p-6 shadow-xs">
           <div className="grid gap-5 lg:grid-cols-2">

@@ -374,6 +374,16 @@ export function Step8Report({
                 {project.dataset.source.worldBankQuery.endYear}년
               </div>
             )}
+            {project.dataset.source?.owidQuery && (
+              <div>
+                <strong>Our World in Data 조회 조건:</strong>{" "}
+                {project.dataset.source.owidQuery.title} (
+                {project.dataset.source.owidQuery.slug}) ·{" "}
+                {project.dataset.source.owidQuery.entities.join(" vs ")} ·{" "}
+                {project.dataset.source.owidQuery.startYear}~
+                {project.dataset.source.owidQuery.endYear}년
+              </div>
+            )}
           </div>
         </section>
 
