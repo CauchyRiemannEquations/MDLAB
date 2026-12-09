@@ -150,17 +150,17 @@ export const OWID_CURATED_CHARTS: OwidChartSpec[] = [
       "두 국가의 1인당 CO₂ 배출량 곡선 사이의 넓이는 어떤 환경적 격차를 뜻하는가?",
   },
   {
-    slug: "monthly-temperature-anomalies",
-    labelKo: "월별 지구 기온 이상치 (음수·양수 교차)",
-    titleEn: "Monthly temperature anomalies",
+    slug: "annual-temperature-anomalies",
+    labelKo: "연간 기온 이상치 (음수·양수 교차)",
+    titleEn: "Annual temperature anomalies",
     category: "에너지·기후",
     unitHint: "°C",
-    defaultPrimaryEntity: "World",
-    defaultCompareEntity: "",
+    defaultPrimaryEntity: "South Korea",
+    defaultCompareEntity: "World",
     defaultStartYear: 1960,
-    defaultEndYear: 2025,
+    defaultEndYear: 2024,
     description:
-      "기준 평균 기온 대비 편차(°C)로 음수(-)에서 양수(+)로 넘어가는 대표적인 실측 데이터입니다. 부호 있는 정적분과 기하학적 넓이 차이를 탐구하기에 최적입니다.",
+      "1991~2020년 평균 대비 연간 기온 편차(°C)로 음수(-)에서 양수(+)로 넘어가는 대표적인 실측 데이터입니다. 부호 있는 정적분과 기하학적 넓이 차이를 탐구하기에 최적입니다.",
     sampleQuestion:
       "기온 편차가 음수에서 양수로 전환된 시점 전후의 정적분 부호 차이는 기후 변화에 대해 무엇을 말해 주는가?",
   },
@@ -180,7 +180,7 @@ export const OWID_CURATED_CHARTS: OwidChartSpec[] = [
       "2018년 이후 연간 우주 발사체 수의 증가 속도(f'(x))는 이전 시기와 비교해 얼마나 가팔라졌는가?",
   },
   {
-    slug: "ai-private-investment",
+    slug: "private-investment-in-artificial-intelligence",
     labelKo: "인공지능(AI) 연간 민간 투자액",
     titleEn: "Annual private investment in artificial intelligence",
     category: "기술·AI·우주",

@@ -134,8 +134,11 @@ const IGNORED_CSV_COLUMNS = new Set([
 
 function inferMetricInfo(params: {
   title: string;
+  subtitle: string;
+  columnKey: string;
   rawUnit: string;
   shortUnit: string;
+  curatedUnitHint?: string;
   maxAbs: number;
   hasNegative: boolean;
 }): {
@@ -145,53 +148,78 @@ function inferMetricInfo(params: {
   metricKind: MetricKind;
   nonNegative: boolean;
 } {
-  const combined = `${params.title} ${params.rawUnit} ${params.shortUnit}`.toLowerCase();
+  const combined =
+    `${params.title} ${params.subtitle} ${params.columnKey} ${params.rawUnit} ${params.shortUnit}`.toLowerCase();
   const isTemp =
     params.shortUnit.includes("°C") ||
     /\btemperature\b|\banomal(y|ies)\b|celsius/i.test(combined);
   const isPercent =
     params.shortUnit === "%" ||
-    /percent|share|ratio|rate\s*\(%\)/i.test(combined);
+    /percent|share|ratio|rate\s*\(%\)/i.test(
+      `${params.title} ${params.columnKey} ${params.rawUnit} ${params.shortUnit}`
+    );
   const isRateOrGrowth =
-    isPercent || /growth|change|balance|net|per capita|per person|anomaly/i.test(combined);
+    isPercent ||
+    /growth|change|balance|net|per[_\s]capita|per[_\s]person|anomaly/i.test(combined);
 
-  const nonNegative = !params.hasNegative && !isTemp && !/anomaly|change|growth|balance|net/i.test(combined);
+  const nonNegative =
+    !params.hasNegative &&
+    !isTemp &&
+    !/anomaly|change|growth|balance|net/i.test(combined);
   const metricKind: MetricKind = isTemp
     ? "temperature"
     : isPercent || isRateOrGrowth
       ? "rate"
       : "count";
 
-  // 이미 사람이 읽기 편한 단위 번역
+  // 우선순위 기반으로 사람이 읽기 편한 한글/과학 단위 판별
   const rawBaseUnit = (params.shortUnit || params.rawUnit || "").trim();
-  let friendlyBase = rawBaseUnit;
-  if (rawBaseUnit === "%") friendlyBase = "%";
-  else if (rawBaseUnit === "°C") friendlyBase = "°C";
-  else if (/^t$/i.test(rawBaseUnit) || /tonnes?$/i.test(params.rawUnit)) {
-    friendlyBase = /per\s+(capita|person)/i.test(combined) ? "톤/명" : "톤";
-  } else if (/^twh$/i.test(rawBaseUnit) || /terawatt-hours/i.test(combined)) {
+  let friendlyBase = "";
+  if (isPercent) {
+    friendlyBase = "%";
+  } else if (isTemp) {
+    friendlyBase = "°C";
+  } else if (
+    /^twh$/i.test(rawBaseUnit) ||
+    /__twh\b|terawatt-hours|\(twh\)/i.test(combined)
+  ) {
     friendlyBase = "TWh";
-  } else if (/^gw$/i.test(rawBaseUnit) || /gigawatt/i.test(combined)) {
+  } else if (
+    /^gw$/i.test(rawBaseUnit) ||
+    /__gw\b|gigawatt|\(gw\)/i.test(combined)
+  ) {
     friendlyBase = "GW";
-  } else if (/^kwh$/i.test(rawBaseUnit)) {
+  } else if (/^kwh$/i.test(rawBaseUnit) || /__kwh\b|kilowatt-hour/i.test(combined)) {
     friendlyBase = "kWh";
-  } else if (/^\$$|^us\$$|dollar/i.test(rawBaseUnit) || /us\s*dollar|constant.*us\$/i.test(combined)) {
+  } else if (
+    /^t$/i.test(rawBaseUnit) ||
+    /tonnes?|co2|co₂|emissions/i.test(combined)
+  ) {
+    friendlyBase = /per[_\s](capita|person)/i.test(combined) ? "톤/명" : "톤";
+  } else if (
+    /^\$$|^us\$$|dollar/i.test(rawBaseUnit) ||
+    /us\s*dollar|constant.*us\$|investment|funding/i.test(combined)
+  ) {
     friendlyBase = "달러";
-  } else if (/years?$/i.test(rawBaseUnit) || /life expectancy/i.test(combined)) {
+  } else if (/^years?$/i.test(rawBaseUnit) || /life expectancy/i.test(combined)) {
     friendlyBase = "세";
   } else if (/cars?|vehicles?/i.test(combined)) {
     friendlyBase = "대";
   } else if (/objects?|launches?/i.test(combined)) {
     friendlyBase = "개";
-  } else if (/people|persons|inhabitants|population/i.test(combined) && !isPercent) {
+  } else if (/people|persons|inhabitants|population/i.test(combined)) {
     friendlyBase = "명";
-  } else if (!friendlyBase) {
+  } else if (rawBaseUnit) {
+    friendlyBase = rawBaseUnit;
+  } else if (params.curatedUnitHint) {
+    friendlyBase = params.curatedUnitHint.replace(/\/년$/, "");
+  } else {
     friendlyBase = "값";
   }
 
-  // 이미 "million"/"billion" 등이 원 단위에 포함되지 않은 거대 수치만 직관적 단위로 축소
+  // 이미 "million"/"billion"/"TWh"/"GW" 등이 원 단위에 포함되지 않은 거대 수치만 직관적 단위로 축소
   const alreadyScaled = /million|billion|thousand|백만|억|만|천|twh|gw/i.test(
-    `${params.rawUnit} ${params.shortUnit}`
+    `${params.rawUnit} ${params.shortUnit} ${friendlyBase}`
   );
 
   if (!isPercent && !isTemp && !alreadyScaled) {
@@ -478,7 +506,7 @@ export async function fetchOwidChartData(
     )}.csv?v=1&csvType=full&useColumnShortNames=true`;
     const metaUrl = `${OWID_BASE_URL}/grapher/${encodeURIComponent(
       slug
-    )}.metadata.json`;
+    )}.metadata.json?v=1&csvType=full&useColumnShortNames=true`;
 
     try {
       const [csvRes, metaRes] = await Promise.all([
@@ -689,9 +717,12 @@ export async function fetchOwidChartData(
     };
   }
 
-  // 메타데이터 추출
+  // 메타데이터 추출 (shortName 키 직접 조회 + 1개 컬럼일 때 첫 컬럼 메타 폴백)
   const curated = getOwidChartBySlug(slug);
-  const colMetaRaw = metadata?.columns?.[selectedCol];
+  const metaColumnsEntries = Object.entries(metadata?.columns ?? {});
+  const colMetaRaw =
+    metadata?.columns?.[selectedCol] ??
+    (metaColumnsEntries.length === 1 ? metaColumnsEntries[0][1] : undefined);
   const titleEn = stripHtmlToPlainText(
     metadata?.chart?.title || curated?.titleEn || slug
   );
@@ -717,8 +748,11 @@ export async function fetchOwidChartData(
 
   const metricInfo = inferMetricInfo({
     title: `${titleEn} ${columnTitle}`,
+    subtitle,
+    columnKey: selectedCol,
     rawUnit: colMetaRaw?.unit ?? "",
     shortUnit: colMetaRaw?.shortUnit ?? "",
+    curatedUnitHint: curated?.unitHint,
     maxAbs,
     hasNegative,
   });

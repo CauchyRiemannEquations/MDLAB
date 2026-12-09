@@ -81,9 +81,11 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
       },
     };
 
+    let metaRequestedUrl = "";
     const mockFetch = async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.endsWith(".metadata.json")) {
+      if (url.includes(".metadata.json")) {
+        metaRequestedUrl = url;
         return new Response(JSON.stringify(metadata), { status: 200 });
       }
       return new Response(csv, { status: 200 });
@@ -98,6 +100,8 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
       },
       mockFetch as unknown as typeof fetch
     );
+
+    expect(metaRequestedUrl).toContain("useColumnShortNames=true");
 
     expect(res.ok).toBe(true);
     if (res.ok) {
@@ -133,7 +137,7 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
 
     const mockFetch = async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.endsWith(".metadata.json")) {
+      if (url.includes(".metadata.json")) {
         return new Response(JSON.stringify(metadata), { status: 200 });
       }
       return new Response(csv, { status: 200 });
@@ -174,7 +178,7 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
     ].join("\n");
 
     const mockFetch = async (input: RequestInfo | URL) => {
-      if (String(input).endsWith(".metadata.json")) {
+      if (String(input).includes(".metadata.json")) {
         return new Response(JSON.stringify({}), { status: 200 });
       }
       return new Response(csv, { status: 200 });
@@ -194,6 +198,130 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
     if (!res.ok) {
       expect(res.code).toBe("OWID_ENTITY_NOT_FOUND");
       expect(res.availableEntities).toContain("World");
+    }
+  });
+
+  it("전기차 비중(%), CO2 배출량(백만 톤), 태양광 설비(GW), AI 민간 투자(억 달러) 단위를 정확히 판별한다", async () => {
+    // 1) electric-car-sales-share: 제목에 'cars'가 있어도 '%'가 최우선
+    const shareCsv = [
+      "Entity,Code,Year,ev_share",
+      "South Korea,KOR,2021,5.8",
+      "South Korea,KOR,2022,9.3",
+      "South Korea,KOR,2023,9.6",
+    ].join("\n");
+    const shareMeta = {
+      chart: {
+        title: "Share of new cars sold that are electric",
+        subtitle: "Battery-electric and plug-in hybrid cars as a share of all cars sold.",
+      },
+      columns: {
+        ev_share: { titleShort: "Electric car sales share", unit: "%", shortUnit: "%" },
+      },
+    };
+    const shareRes = await fetchOwidChartData(
+      {
+        slug: "electric-car-sales-share",
+        entities: ["South Korea"],
+        startYear: 2020,
+        endYear: 2024,
+      },
+      (async (input: RequestInfo | URL) =>
+        String(input).includes(".metadata.json")
+          ? new Response(JSON.stringify(shareMeta), { status: 200 })
+          : new Response(shareCsv, { status: 200 })) as unknown as typeof fetch
+    );
+    expect(shareRes.ok).toBe(true);
+    if (shareRes.ok) {
+      expect(shareRes.data.unit).toBe("%");
+      expect(shareRes.data.series[0].points[0].value).toBe(5.8);
+    }
+
+    // 2) annual-co2-emissions: 억 단위 톤 -> '백만 톤' 스케일링
+    const co2Csv = [
+      "Entity,Code,Year,emissions_total",
+      "South Korea,KOR,2021,616000000",
+      "South Korea,KOR,2022,601000000",
+    ].join("\n");
+    const co2Meta = {
+      chart: { title: "Annual CO2 emissions" },
+      columns: {
+        emissions_total: { titleShort: "Annual CO2 emissions", unit: "tonnes", shortUnit: "t" },
+      },
+    };
+    const co2Res = await fetchOwidChartData(
+      {
+        slug: "annual-co2-emissions",
+        entities: ["South Korea"],
+        startYear: 2020,
+        endYear: 2024,
+      },
+      (async (input: RequestInfo | URL) =>
+        String(input).includes(".metadata.json")
+          ? new Response(JSON.stringify(co2Meta), { status: 200 })
+          : new Response(co2Csv, { status: 200 })) as unknown as typeof fetch
+    );
+    expect(co2Res.ok).toBe(true);
+    if (co2Res.ok) {
+      expect(co2Res.data.unit).toBe("백만 톤");
+      expect(co2Res.data.series[0].points[0].value).toBe(616);
+    }
+
+    // 3) installed-solar-pv-capacity: GW 단위는 축소 없이 유지
+    const solarCsv = [
+      "Entity,Code,Year,solar_capacity__gw",
+      "South Korea,KOR,2022,20.9",
+      "South Korea,KOR,2023,23.9",
+    ].join("\n");
+    const solarRes = await fetchOwidChartData(
+      {
+        slug: "installed-solar-pv-capacity",
+        entities: ["South Korea"],
+        startYear: 2020,
+        endYear: 2024,
+      },
+      (async (input: RequestInfo | URL) =>
+        String(input).includes(".metadata.json")
+          ? new Response(JSON.stringify({ chart: { title: "Installed solar energy capacity" } }), { status: 200 })
+          : new Response(solarCsv, { status: 200 })) as unknown as typeof fetch
+    );
+    expect(solarRes.ok).toBe(true);
+    if (solarRes.ok) {
+      expect(solarRes.data.unit).toBe("GW");
+      expect(solarRes.data.series[0].points[0].value).toBe(20.9);
+    }
+
+    // 4) private-investment-in-artificial-intelligence: 억 달러 환산
+    const aiCsv = [
+      "Entity,Code,Year,estimated_investment__field_all",
+      "World,OWID_WRL,2022,91900000000",
+      "World,OWID_WRL,2023,96000000000",
+    ].join("\n");
+    const aiMeta = {
+      chart: { title: "Annual private investment in artificial intelligence" },
+      columns: {
+        estimated_investment__field_all: {
+          titleShort: "Private investment",
+          unit: "constant 2021 US$",
+          shortUnit: "$",
+        },
+      },
+    };
+    const aiRes = await fetchOwidChartData(
+      {
+        slug: "private-investment-in-artificial-intelligence",
+        entities: ["World"],
+        startYear: 2020,
+        endYear: 2024,
+      },
+      (async (input: RequestInfo | URL) =>
+        String(input).includes(".metadata.json")
+          ? new Response(JSON.stringify(aiMeta), { status: 200 })
+          : new Response(aiCsv, { status: 200 })) as unknown as typeof fetch
+    );
+    expect(aiRes.ok).toBe(true);
+    if (aiRes.ok) {
+      expect(aiRes.data.unit).toBe("억 달러");
+      expect(aiRes.data.series[0].points[0].value).toBe(919);
     }
   });
 });
