@@ -148,24 +148,29 @@ function inferMetricInfo(params: {
   metricKind: MetricKind;
   nonNegative: boolean;
 } {
-  const combined =
-    `${params.title} ${params.subtitle} ${params.columnKey} ${params.rawUnit} ${params.shortUnit}`.toLowerCase();
+  const titleAndUnit = `${params.title} ${params.columnKey} ${params.rawUnit} ${params.shortUnit}`;
+  const combined = `${titleAndUnit} ${params.subtitle}`.toLowerCase();
   const isTemp =
     params.shortUnit.includes("°C") ||
-    /\btemperature\b|\banomal(y|ies)\b|celsius/i.test(combined);
+    /\btemperature\b|\banomal(y|ies)\b|\bcelsius\b/i.test(titleAndUnit);
+  const hasExplicitNonPercentUnit =
+    /^(twh|gw|mwh|kwh|t|tonnes?|cars?|years?|objects?|\$|us\$|°c)$/i.test(
+      (params.shortUnit || params.rawUnit || "").trim()
+    );
   const isPercent =
     params.shortUnit === "%" ||
-    /percent|share|ratio|rate\s*\(%\)/i.test(
-      `${params.title} ${params.columnKey} ${params.rawUnit} ${params.shortUnit}`
-    );
+    (!hasExplicitNonPercentUnit &&
+      /\b(percent|percentage|share|ratio)\b|rate\s*\(%\)/i.test(titleAndUnit));
   const isRateOrGrowth =
     isPercent ||
-    /growth|change|balance|net|per[_\s]capita|per[_\s]person|anomaly/i.test(combined);
+    /\b(growth|change|balance|net|anomal(y|ies))\b|per[_\s](capita|person)/i.test(
+      titleAndUnit
+    );
 
   const nonNegative =
     !params.hasNegative &&
     !isTemp &&
-    !/anomaly|change|growth|balance|net/i.test(combined);
+    !/\b(anomal(y|ies)|change|growth|balance|net)\b/i.test(titleAndUnit);
   const metricKind: MetricKind = isTemp
     ? "temperature"
     : isPercent || isRateOrGrowth

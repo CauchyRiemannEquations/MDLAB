@@ -236,14 +236,18 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
       expect(shareRes.data.series[0].points[0].value).toBe(5.8);
     }
 
-    // 2) annual-co2-emissions: 억 단위 톤 -> '백만 톤' 스케일링
+    // 2) annual-co2-emissions: 억 단위 톤 -> '백만 톤' 스케일링 + subtitle에 'Land-use change'가 있어도 nonNegative=true 유지
     const co2Csv = [
       "Entity,Code,Year,emissions_total",
       "South Korea,KOR,2021,616000000",
       "South Korea,KOR,2022,601000000",
     ].join("\n");
     const co2Meta = {
-      chart: { title: "Annual CO2 emissions" },
+      chart: {
+        title: "Annual CO2 emissions",
+        subtitle:
+          "Carbon dioxide emissions from fossil fuels and industry. Land-use change emissions are not included.",
+      },
       columns: {
         emissions_total: { titleShort: "Annual CO2 emissions", unit: "tonnes", shortUnit: "t" },
       },
@@ -263,7 +267,47 @@ describe("Our World in Data (OWID) 한글 자유 검색 및 Grapher CSV 파서 �
     expect(co2Res.ok).toBe(true);
     if (co2Res.ok) {
       expect(co2Res.data.unit).toBe("백만 톤");
+      expect(co2Res.data.series[0].nonNegative).toBe(true);
+      expect(co2Res.data.series[0].metricKind).toBe("count");
       expect(co2Res.data.series[0].points[0].value).toBe(616);
+    }
+
+    // 2-b) modern-renewable-prod: 제목의 'generation'이 'ratio'로 오인되지 않고 TWh 유지
+    const renewCsv = [
+      "Entity,Code,Year,hydro_generation__twh",
+      "South Korea,KOR,2022,3.54",
+      "South Korea,KOR,2023,3.72",
+    ].join("\n");
+    const renewMeta = {
+      chart: {
+        title: "Renewable electricity generation by source",
+        subtitle: "Measured in terawatt-hours.",
+      },
+      columns: {
+        hydro_generation__twh: {
+          titleShort: "Electricity generation from hydropower",
+          unit: "terawatt-hours",
+          shortUnit: "TWh",
+        },
+      },
+    };
+    const renewRes = await fetchOwidChartData(
+      {
+        slug: "modern-renewable-prod",
+        entities: ["South Korea"],
+        startYear: 2020,
+        endYear: 2024,
+      },
+      (async (input: RequestInfo | URL) =>
+        String(input).includes(".metadata.json")
+          ? new Response(JSON.stringify(renewMeta), { status: 200 })
+          : new Response(renewCsv, { status: 200 })) as unknown as typeof fetch
+    );
+    expect(renewRes.ok).toBe(true);
+    if (renewRes.ok) {
+      expect(renewRes.data.unit).toBe("TWh");
+      expect(renewRes.data.series[0].nonNegative).toBe(true);
+      expect(renewRes.data.series[0].metricKind).toBe("count");
     }
 
     // 3) installed-solar-pv-capacity: GW 단위는 축소 없이 유지
